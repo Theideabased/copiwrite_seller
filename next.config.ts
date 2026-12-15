@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
       source: "/ai-voice-realism-blueprint",
       destination: "/ai-voice-realism-blueprint/index.html",
     },
+    {
+      source: "/ai-voice-realism-blueprint/preview",
+      destination: "/ai-voice-realism-blueprint/index.html",
+    },
   ],
   outputFileTracingIncludes: {
     "/api/downloads/whatsapp-guide": ["./products/*.pdf"],

@@ -1,7 +1,8 @@
 (() => {
-  const { hostname, search } = window.location;
+  const { hostname, pathname, search } = window.location;
   const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
-  const isPreview = isLocal || new URLSearchParams(search).get("purchase-preview") === "1";
+  const isPreviewPage = pathname === "/ai-voice-realism-blueprint/preview";
+  const isPreview = isLocal || isPreviewPage || new URLSearchParams(search).get("purchase-preview") === "1";
 
   startCountdown(isPreview);
   if (!isPreview) return;
