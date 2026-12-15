@@ -3,9 +3,11 @@
   const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
   const isPreviewPage = pathname === "/ai-voice-realism-blueprint/preview";
   const isPreview = isLocal || isPreviewPage || new URLSearchParams(search).get("purchase-preview") === "1";
+  const preview = document.getElementById("purchase-preview");
+  const showSamples = isPreview || preview.dataset.showSamples === "true";
 
-  startCountdown(isPreview);
-  if (!isPreview) return;
+  startCountdown(isPreview, showSamples);
+  if (!showSamples) return;
 
   const sampleBuyers = [
     ["Thandiwe", "Johannesburg"], ["Sipho", "Durban"], ["Ayesha", "Cape Town"],
@@ -15,7 +17,6 @@
     ["Anika", "Bloemfontein"], ["Mpho", "Kimberley"], ["Zanele", "Richards Bay"],
   ];
 
-  const preview = document.getElementById("purchase-preview");
   const buyer = document.getElementById("purchase-preview-buyer");
   const initial = document.getElementById("purchase-preview-initial");
   const time = document.getElementById("purchase-preview-time");
@@ -55,13 +56,15 @@
   showSample();
 })();
 
-function startCountdown(isPreview) {
+function startCountdown(isPreview, showSamples) {
   const timer = document.getElementById("offer-countdown");
   const previewLength = (3 * 60 * 60 - 1) * 1000;
-  const deadline = isPreview ? Date.now() + previewLength : Date.parse(timer.dataset.offerEndsAt);
+  const offerDeadline = Date.parse(timer.dataset.offerEndsAt);
+  const useSampleDeadline = isPreview || (showSamples && !Number.isFinite(offerDeadline));
+  const deadline = useSampleDeadline ? Date.now() + previewLength : offerDeadline;
   if (!Number.isFinite(deadline) || deadline <= Date.now()) return;
 
-  if (isPreview) document.getElementById("offer-countdown-label").textContent = "Demo countdown";
+  if (useSampleDeadline) document.getElementById("offer-countdown-label").textContent = "Demo countdown";
 
   const hours = document.getElementById("offer-hours");
   const minutes = document.getElementById("offer-minutes");
