@@ -3,6 +3,12 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  rewrites: async () => [
+    {
+      source: "/ai-voice-realism-blueprint",
+      destination: "/ai-voice-realism-blueprint/index.html",
+    },
+  ],
   outputFileTracingIncludes: {
     "/api/downloads/whatsapp-guide": ["./products/*.pdf"],
   },
