@@ -4,17 +4,18 @@
   const isPreviewPage = pathname === "/ai-voice-realism-blueprint/preview";
   const isPreview = isLocal || isPreviewPage || new URLSearchParams(search).get("purchase-preview") === "1";
   const preview = document.getElementById("purchase-preview");
+  if (!preview || preview.dataset.initialized === "true") return;
   const showSamples = isPreview || preview.dataset.showSamples === "true";
 
-  startCountdown(isPreview, showSamples);
   if (!showSamples) return;
+  preview.dataset.initialized = "true";
 
   const sampleBuyers = [
-    ["Thandiwe", "Johannesburg"], ["Sipho", "Durban"], ["Ayesha", "Cape Town"],
-    ["Lerato", "Pretoria"], ["Bongani", "Mbombela"], ["Naledi", "Polokwane"],
-    ["Johan", "Stellenbosch"], ["Nokuthula", "Pietermaritzburg"], ["Kagiso", "Rustenburg"],
-    ["Leanne", "Gqeberha"], ["Sibusiso", "Soweto"], ["Nomsa", "East London"],
-    ["Anika", "Bloemfontein"], ["Mpho", "Kimberley"], ["Zanele", "Richards Bay"],
+    ["Tolu", "Lagos"], ["Amaka", "Enugu"], ["Aisha", "Abuja"],
+    ["Emeka", "Owerri"], ["Bisi", "Ibadan"], ["Uche", "Onitsha"],
+    ["Hadiza", "Kaduna"], ["Efe", "Warri"], ["Femi", "Abeokuta"],
+    ["Zainab", "Kano"], ["Kemi", "Akure"], ["Chidi", "Port Harcourt"],
+    ["Idara", "Uyo"], ["Nneka", "Asaba"], ["Ife", "Ilorin"],
   ];
 
   const buyer = document.getElementById("purchase-preview-buyer");
@@ -55,34 +56,3 @@
   document.addEventListener("keydown", dismissOnEscape);
   showSample();
 })();
-
-function startCountdown(isPreview, showSamples) {
-  const timer = document.getElementById("offer-countdown");
-  const previewLength = (3 * 60 * 60 - 1) * 1000;
-  const offerDeadline = Date.parse(timer.dataset.offerEndsAt);
-  const useSampleDeadline = isPreview || (showSamples && !Number.isFinite(offerDeadline));
-  const deadline = useSampleDeadline ? Date.now() + previewLength : offerDeadline;
-  if (!Number.isFinite(deadline) || deadline <= Date.now()) return;
-
-  if (useSampleDeadline) document.getElementById("offer-countdown-label").textContent = "Demo countdown";
-
-  const hours = document.getElementById("offer-hours");
-  const minutes = document.getElementById("offer-minutes");
-  const seconds = document.getElementById("offer-seconds");
-  const pad = value => String(value).padStart(2, "0");
-
-  function updateCountdown() {
-    const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-    hours.textContent = pad(Math.floor(remaining / 3600));
-    minutes.textContent = pad(Math.floor(remaining / 60) % 60);
-    seconds.textContent = pad(remaining % 60);
-    if (remaining === 0) {
-      timer.hidden = true;
-      window.clearInterval(tick);
-    }
-  }
-
-  timer.hidden = false;
-  const tick = window.setInterval(updateCountdown, 1000);
-  updateCountdown();
-}

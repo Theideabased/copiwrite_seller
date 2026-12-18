@@ -1,0 +1,35 @@
+import { createHmac } from "node:crypto";
+import { blueprintPaystackKey, deliver, isBlueprintReference, matches, verify } from "@/lib/blueprint";
+
+export async function POST(request: Request) {
+  const secret = blueprintPaystackKey();
+  if (!secret) return new Response(null, { status: 503 });
+
+  const raw = await request.text();
+  const expected = createHmac("sha512", secret).update(raw).digest("hex");
+  if (!matches(request.headers.get("x-paystack-signature") || "", expected)) {
+    return new Response(null, { status: 403 });
+  }
+
+  let event;
+  try {
+    event = JSON.parse(raw);
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  const ref = event?.data?.reference;
+  if (event?.event !== "charge.success" || typeof ref !== "string" || !isBlueprintReference(ref)) {
+    return new Response("OK");
+  }
+
+  try {
+    const order = await verify(ref);
+    if (order) {
+      await deliver(order);
+      return new Response("OK");
+    }
+  } catch {
+    console.error("Blueprint webhook verification or delivery failed", ref.slice(0, 12));
+  }
+  return new Response("Retry later", { status: 503 });
+}

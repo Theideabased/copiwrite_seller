@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.next-dev/
 out/
 .env
 .env.local
@@ -7,3 +8,8 @@ out/
 npm-debug.log*
 .DS_Store
 *.tsbuildinfo
+
+# Paid source bundle and original PDFs. Commit only the encrypted bundle.
+/products/blueprint/*.pdf
+/products/blueprint/*.zip
+/AI Blueprint/

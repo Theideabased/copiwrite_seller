@@ -73,3 +73,15 @@ npm run typecheck
 npm run lint
 npm run build
 ```
+
+### AI Voice Realism Blueprint checkout (₦7,000)
+
+All three buy links lead to `/ai-voice-realism-blueprint/checkout`. The server initializes the hosted Paystack checkout for NGN 700,000 kobo and verifies the transaction before granting access. The confirmation page shows the signed ZIP download and whether the download email was sent.
+
+1. In Vercel, set `BLUEPRINT_SITE_URL=https://www.copiwrite.com`. Optionally set `BLUEPRINT_PAYSTACK_CALLBACK_URL=https://www.copiwrite.com/api/blueprint`. The app sends this callback per transaction, so the account's default callback can serve another product.
+2. Set `BLUEPRINT_PAYSTACK_SECRET_KEY` to use a dedicated Paystack account, or leave it blank to reuse `PAYSTACK_SECRET_KEY`. Paystack hosted checkout uses the secret server-side. Test with an `sk_test_` key before using a live key.
+3. Set `https://www.copiwrite.com/api/blueprint/webhook` as the webhook for that key's mode in Paystack. If the account already sends events to another app, keep that URL and have the existing handler forward Blueprint charge events with the original body and signature, or use a separate Paystack account. The Blueprint handler recognises references beginning with `avp-` and validates Paystack's signature with the configured key. The browser callback also verifies payment and delivers the order independently.
+4. Deploy the encrypted `products/blueprint/blueprint.zip.enc`. Copy `BLUEPRINT_BUNDLE_KEY` from your local environment to Vercel so the app can decrypt it. Configure `DELIVERY_ACCESS_SECRET`, `RESEND_API_KEY` and a verified `CONTACT_FROM`. Keep the signing secret stable so previously issued download links keep working.
+5. For local webhook and callback tests, point `BLUEPRINT_SITE_URL` at your public HTTPS tunnel and use that origin for the test webhook. Use a test account and verify that the hosted checkout shows ₦7,000, a successful payment opens the confirmation page, and the ZIP link also arrives by email.
+
+Run the Blueprint checks on Node 22.15+ with `node --experimental-strip-types --test scripts/test-blueprint.mjs`.

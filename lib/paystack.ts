@@ -104,6 +104,32 @@ export async function initializePaystackTransaction({
 }) {
   const { secretKey } = paystackKeys();
   const reference = createPaymentReference();
+  return initializePaystackCheckout(secretKey, {
+    email: buyer.email,
+    amount: String(WHATSAPP_PRODUCT.amountKobo),
+    currency: WHATSAPP_PRODUCT.currency,
+    reference,
+    callback_url: callbackUrl,
+    metadata: JSON.stringify({
+      product_id: WHATSAPP_PRODUCT.id,
+      product_name: WHATSAPP_PRODUCT.name,
+      buyer_name: buyer.name,
+      whatsapp_number: buyer.phone,
+      tiktok_ttclid: buyer.tiktokClickId || undefined,
+      tiktok_ttp: buyer.tiktokCookie || undefined,
+      cancel_action: callbackUrl.replace(/\/payment\/verify\/?$/, "/sell-on-whatsapp/checkout"),
+    }),
+  });
+}
+
+export async function initializePaystackCheckout(secretKey: string, payload: {
+  email: string;
+  amount: string;
+  currency: string;
+  reference: string;
+  callback_url: string;
+  metadata: string;
+}) {
   const response = await fetch("https://api.paystack.co/transaction/initialize", {
     method: "POST",
     headers: {
@@ -111,23 +137,9 @@ export async function initializePaystackTransaction({
       "Content-Type": "application/json",
       "Cache-Control": "no-cache",
     },
-    body: JSON.stringify({
-      email: buyer.email,
-      amount: String(WHATSAPP_PRODUCT.amountKobo),
-      currency: WHATSAPP_PRODUCT.currency,
-      reference,
-      callback_url: callbackUrl,
-      metadata: JSON.stringify({
-        product_id: WHATSAPP_PRODUCT.id,
-        product_name: WHATSAPP_PRODUCT.name,
-        buyer_name: buyer.name,
-        whatsapp_number: buyer.phone,
-        tiktok_ttclid: buyer.tiktokClickId || undefined,
-        tiktok_ttp: buyer.tiktokCookie || undefined,
-        cancel_action: callbackUrl.replace(/\/payment\/verify\/?$/, "/sell-on-whatsapp/checkout"),
-      }),
-    }),
+    body: JSON.stringify(payload),
     cache: "no-store",
+    signal: AbortSignal.timeout(12000),
   });
 
   const result = (await response.json().catch(() => null)) as PaystackInitializeResponse | null;
@@ -140,15 +152,14 @@ export async function initializePaystackTransaction({
   }
 
   const checkoutUrl = new URL(authorizationUrl);
-  if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== "checkout.paystack.com") {
+  if (checkoutUrl.protocol !== "https:" || checkoutUrl.host !== "checkout.paystack.com" || checkoutUrl.username || checkoutUrl.password) {
     throw new Error("Paystack returned an invalid checkout address.");
   }
 
   return { authorizationUrl: checkoutUrl.toString(), reference: returnedReference };
 }
 
-export async function verifyPaystackTransaction(reference: string) {
-  const { secretKey } = paystackKeys();
+export async function verifyPaystackTransaction(reference: string, secretKey = getPaystackSecretKey()) {
   const response = await fetch(
     `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
     {
@@ -157,6 +168,7 @@ export async function verifyPaystackTransaction(reference: string) {
         "Cache-Control": "no-cache",
       },
       cache: "no-store",
+      signal: AbortSignal.timeout(12000),
     },
   );
 

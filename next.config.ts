@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
-const nextConfig: NextConfig = {
+const nextConfig = (phase: string): NextConfig => ({
+  // Development and production generate different server chunks.
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
   poweredByHeader: false,
   reactStrictMode: true,
   rewrites: async () => [
@@ -14,6 +17,9 @@ const nextConfig: NextConfig = {
     },
   ],
   outputFileTracingIncludes: {
+    "/ai-voice-realism-blueprint/checkout": ["./products/blueprint/blueprint.zip.enc"],
+    "/api/blueprint": ["./products/blueprint/blueprint.zip.enc"],
+    "/api/blueprint/download": ["./products/blueprint/blueprint.zip.enc"],
     "/api/downloads/whatsapp-guide": ["./products/*.pdf"],
   },
   headers: async () => [
@@ -26,6 +32,6 @@ const nextConfig: NextConfig = {
       ],
     },
   ],
-};
+});
 
 export default nextConfig;
