@@ -7,7 +7,6 @@
   if (!preview || preview.dataset.initialized === "true") return;
   const showSamples = isPreview || preview.dataset.showSamples === "true";
 
-  if (!showSamples) return;
   preview.dataset.initialized = "true";
 
   const sampleBuyers = [
