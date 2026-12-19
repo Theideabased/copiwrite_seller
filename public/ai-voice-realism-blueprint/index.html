@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src https://d3fit27i5nzkqh.cloudfront.net; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; font-src https://d3fit27i5nzkqh.cloudfront.net; base-uri 'none'; form-action 'none'">
   <title>The AI Voice Realism Blueprint</title>
   <link rel="stylesheet" href="/ai-voice-realism-blueprint/systeme-layout.css">
   <link rel="stylesheet" href="/ai-voice-realism-blueprint/purchase-preview.css">
@@ -462,8 +462,32 @@ a{color:inherit;text-decoration:none;}
   </div>
 </section>
 <section class="blueprint-details" aria-labelledby="try-one-free">
-  <h2 id="try-one-free">Try one free</h2>
-  <blockquote class="blueprint-sample">[Paste your free sample voice prompt here.]</blockquote>
+  <h2 id="try-one-free">Try Abeo’s voice</h2>
+  <p>Paste up to 500 characters and hear them spoken in a Nigerian English voice.</p>
+  <form id="tts-demo" class="tts-demo">
+    <label for="tts-input">Your text</label>
+    <textarea id="tts-input" maxlength="500" rows="4" required placeholder="Type or paste a short line to hear it in Abeo’s voice."></textarea>
+    <div class="tts-demo-controls">
+      <label for="tts-voice">Voice</label>
+      <select id="tts-voice">
+        <option value="nigerian-male">Abeo · Nigerian English</option>
+        <option value="kenyan-male">Chilemba · Kenyan English</option>
+        <option value="south-african-male">Luke · South African English</option>
+      </select>
+      <button type="submit" id="tts-generate">Generate voice</button>
+    </div>
+    <p id="tts-status" role="status" aria-live="polite"></p>
+    <audio id="tts-audio" controls hidden></audio>
+    <a id="tts-download" class="tts-download" hidden download="copiwrite-voice-sample.mp3">Download MP3</a>
+  </form>
+  <dialog id="tts-purchase-modal" class="tts-purchase-modal" aria-labelledby="tts-modal-title">
+    <button type="button" class="tts-modal-close" id="tts-modal-close" aria-label="Close">×</button>
+    <img class="tts-modal-cover" src="/ai-voice-realism-blueprint/blueprint-bundle.jpg" alt="The AI Voice Realism Blueprint with its bonus guides" width="900" height="900" loading="lazy">
+    <p class="bonus-tag">Your free voice sample is used</p>
+    <h3 id="tts-modal-title">Want more natural AI voices?</h3>
+    <p>Get 100 copy-and-paste voice prompts and 3 bonuses in the Blueprint.</p>
+    <a class="btn-primary" href="/ai-voice-realism-blueprint/checkout">Get the Blueprint · ₦7,000</a>
+  </dialog>
 </section></div></div></div></div></div><div class="sc-fhzFiN phlUM"><div class="sc-krNlrx dRQUFA" id="row-aa1ebc48"><div class="sc-iMTnTM wEbjo" size="12"><div class="sc-fhzFiN phlUM"><div class="sc-cEEJxT fWqgai" id="rawhtml-73b811f9"><style>
   :root{
     --wine:#7A1440;

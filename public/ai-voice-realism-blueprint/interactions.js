@@ -11,6 +11,83 @@
     }
   })();
 
+  (function(){
+    var form = document.getElementById('tts-demo');
+    if (!form) return;
+    var input = document.getElementById('tts-input');
+    var voice = document.getElementById('tts-voice');
+    var button = document.getElementById('tts-generate');
+    var status = document.getElementById('tts-status');
+    var audio = document.getElementById('tts-audio');
+    var download = document.getElementById('tts-download');
+    var modal = document.getElementById('tts-purchase-modal');
+    var modalClose = document.getElementById('tts-modal-close');
+    var usedKey = 'copiwrite-tts-demo-used';
+    var audioUrl = '';
+
+    function demoWasUsed() {
+      try { return localStorage.getItem(usedKey) === 'true'; }
+      catch (_) { return document.cookie.split('; ').some(function(cookie){ return cookie.indexOf('copiwrite_tts_used=1') === 0; }); }
+    }
+
+    function showPurchasePrompt() {
+      if (modal && typeof modal.showModal === 'function') modal.showModal();
+      else window.location.href = '/ai-voice-realism-blueprint/checkout';
+    }
+
+    modalClose.addEventListener('click', function(){ modal.close(); });
+    modal.addEventListener('click', function(event){
+      if (event.target === modal) modal.close();
+    });
+
+    form.addEventListener('submit', async function(event){
+      event.preventDefault();
+      if (demoWasUsed()) {
+        showPurchasePrompt();
+        return;
+      }
+      var text = input.value.trim();
+      if (!text) return;
+      button.disabled = true;
+      status.textContent = 'Generating your voice sample…';
+      audio.hidden = true;
+      download.hidden = true;
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      try {
+        var response = await fetch('/api/tts', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({input:text, voice:voice.value, speed:1})
+        });
+        if (!response.ok) {
+          var error = await response.json().catch(function(){ return {}; });
+          if (response.status === 402) {
+            try { localStorage.setItem(usedKey, 'true'); } catch (_) {}
+            showPurchasePrompt();
+            status.textContent = error.message || 'Your free voice sample has been used.';
+            return;
+          }
+          throw new Error(error.message || 'Voice generation failed. Please try again.');
+        }
+        audioUrl = URL.createObjectURL(await response.blob());
+        try { localStorage.setItem(usedKey, 'true'); } catch (_) {}
+        audio.src = audioUrl;
+        download.href = audioUrl;
+        audio.hidden = false;
+        download.hidden = false;
+        status.textContent = 'Your voice sample is ready.';
+        await audio.play().catch(function(){});
+      } catch (error) {
+        status.textContent = error.message || 'Voice generation failed. Please try again.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+    window.addEventListener('pagehide', function(){
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+    });
+  })();
+
 
   (function(){
     var wrap = document.getElementById('wave1');
