@@ -25,6 +25,7 @@
   const sampleAges = [5, 3, 2, 4, 1];
   let index = 0;
   let hideTimer;
+  let initialTimer;
 
   function showSample() {
     if (document.hidden || preview.contains(document.activeElement)) return;
@@ -43,6 +44,7 @@
   function dismissPreview() {
     preview.hidden = true;
     window.clearTimeout(hideTimer);
+    window.clearTimeout(initialTimer);
     window.clearInterval(rotation);
     document.removeEventListener("keydown", dismissOnEscape);
   }
@@ -51,8 +53,8 @@
     if (event.key === "Escape" && !preview.hidden) dismissPreview();
   }
 
-  const rotation = window.setInterval(showSample, 10000);
+  const rotation = window.setInterval(showSample, 20000);
+  initialTimer = window.setTimeout(showSample, 2000);
   dismiss.addEventListener("click", dismissPreview);
   document.addEventListener("keydown", dismissOnEscape);
-  showSample();
 })();
