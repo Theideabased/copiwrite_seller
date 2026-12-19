@@ -19,7 +19,9 @@
   ];
 
   const buyer = document.getElementById("purchase-preview-buyer");
-  const initial = document.getElementById("purchase-preview-initial");
+  const label = document.getElementById("purchase-preview-label");
+  const cover = document.getElementById("purchase-preview-cover");
+  const cta = document.getElementById("purchase-preview-cta");
   const time = document.getElementById("purchase-preview-time");
   const dismiss = preview.querySelector("button");
   const sampleAges = [5, 3, 2, 4, 1];
@@ -29,13 +31,24 @@
 
   function showSample() {
     if (document.hidden || preview.contains(document.activeElement)) return;
-    const [name, city] = sampleBuyers[index];
-    const age = sampleAges[index % sampleAges.length];
-    index = (index + 1) % sampleBuyers.length;
-    initial.textContent = name[0];
-    time.textContent = `${age} ${age === 1 ? "minute" : "minutes"} ago`;
+    if (showSamples) {
+      const [name, city] = sampleBuyers[index];
+      const age = sampleAges[index % sampleAges.length];
+      index = (index + 1) % sampleBuyers.length;
+      label.textContent = "Sample Purchase";
+      cover.hidden = true;
+      cta.hidden = true;
+      time.hidden = false;
+      time.textContent = `${age} ${age === 1 ? "minute" : "minutes"} ago`;
+      buyer.textContent = `${name} from ${city} just got access`;
+    } else {
+      label.textContent = "The Blueprint";
+      cover.hidden = false;
+      cta.hidden = false;
+      time.hidden = true;
+      buyer.textContent = "Make AI voices sound more natural with 100 ready-to-use prompts and 3 bonuses.";
+    }
     preview.hidden = false;
-    buyer.textContent = `${name} from ${city} just got access`;
     hideTimer = window.setTimeout(() => {
       if (!preview.contains(document.activeElement)) preview.hidden = true;
     }, 3500);
