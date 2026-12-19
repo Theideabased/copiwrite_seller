@@ -16,14 +16,3 @@
 .panel button:disabled { opacity:.6; cursor:default; }
 .panel p { text-align:center; font-size:14px; margin-top:12px; }
 .panel p a { display:inline; text-decoration:underline; }
-
-.purchasePreview:global(.purchase-preview) {
-  bottom: calc(16px + env(safe-area-inset-bottom));
-}
-
-@media (max-width: 1160px) {
-  .purchasePreview:global(.purchase-preview) {
-    position: static;
-    margin: 16px 0 0 max(0px, calc((100% - 490px) / 2));
-  }
-}
