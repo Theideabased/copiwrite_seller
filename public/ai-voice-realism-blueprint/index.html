@@ -7,8 +7,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; font-src https://d3fit27i5nzkqh.cloudfront.net; base-uri 'none'; form-action 'none'">
   <title>The AI Voice Realism Blueprint</title>
   <link rel="stylesheet" href="/ai-voice-realism-blueprint/systeme-layout.css">
+  <link rel="stylesheet" href="/ai-voice-realism-blueprint/purchase-preview.css">
   <link rel="stylesheet" href="/ai-voice-realism-blueprint/offer-details.css">
   <script src="/ai-voice-realism-blueprint/interactions.js" defer></script>
+  <script src="/ai-voice-realism-blueprint/purchase-preview.js?v=9" defer></script>
   <style data-styled="" data-styled-version="6.3.11">@layer properties,theme,base,components,commonComponents,commonComponentsUtils,utilities;/*!sc*/
 html{box-sizing:border-box;scroll-behavior:smooth;overscroll-behavior-x:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;}/*!sc*/
 body{margin:0;}/*!sc*/
@@ -2532,5 +2534,19 @@ a{color:inherit;text-decoration:none;}
       </p>
     </details>
   </footer>
+  <aside class="purchase-preview" id="purchase-preview" aria-label="Sample purchase notification" hidden>
+    <div class="purchase-preview-header">
+      <p class="purchase-preview-label">Sample Purchase</p>
+      <button type="button" aria-label="Dismiss purchase notification">×</button>
+    </div>
+    <div class="purchase-preview-content">
+      <span class="purchase-preview-icon" id="purchase-preview-initial" aria-hidden="true"></span>
+      <div>
+        <p id="purchase-preview-buyer" role="status"></p>
+        <p class="purchase-preview-product">AI Voice Realism Blueprint</p>
+        <p class="purchase-preview-time" id="purchase-preview-time"></p>
+      </div>
+    </div>
+  </aside>
 </body>
 </html>

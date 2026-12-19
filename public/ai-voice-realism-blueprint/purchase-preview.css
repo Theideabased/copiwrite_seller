@@ -1,0 +1,87 @@
+.purchase-preview {
+  --preview-ink: #260b18;
+  position: fixed;
+  inset-inline-start: max(12px, env(safe-area-inset-left));
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 10000;
+  display: grid;
+  width: min(280px, calc(100% - 24px));
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #c42d55;
+  background: color-mix(in srgb, var(--sf2-pink, #ff3b6e) 75%, var(--preview-ink));
+  color: #fff;
+  box-shadow: 0 4px 20px #17251d29;
+  font: 12px/1.35 system-ui, sans-serif;
+}
+
+.purchase-preview[hidden] { display: none; }
+
+.purchase-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.purchase-preview-content {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 3px;
+}
+
+.purchase-preview-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--preview-ink);
+  color: #fff;
+  font-weight: 700;
+}
+
+.purchase-preview-product,
+.purchase-preview-time { font-size: 11px; }
+.purchase-preview-time { margin-top: 3px; }
+.purchase-preview-label,
+#purchase-preview-buyer { font-weight: 700; }
+
+.purchase-preview button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 21px;
+}
+
+.purchase-preview button:hover { background: #ffffff40; }
+
+@media (max-width: 560px) {
+  .purchase-preview {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    width: min(200px, calc(100% - 24px));
+    padding: 5px 7px;
+    border-radius: 8px;
+    font-size: 9px;
+  }
+
+  .purchase-preview-content { grid-template-columns: 20px minmax(0, 1fr); gap: 6px; }
+  .purchase-preview-icon { width: 20px; height: 20px; }
+  .purchase-preview-product,
+  .purchase-preview-time { font-size: 8px; }
+  .purchase-preview button { width: 26px; height: 26px; font-size: 17px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .purchase-preview:not([hidden]) { animation: purchase-preview-enter 220ms cubic-bezier(0, 0, 0.2, 1); }
+}
+
+@keyframes purchase-preview-enter {
+  from { opacity: 0; transform: translate(-100%, 24px); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
