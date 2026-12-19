@@ -27,22 +27,21 @@
 
 .purchase-preview-content {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
   gap: 8px;
   padding-bottom: 4px;
 }
 
-.purchase-preview-cover {
-  display: block;
-  width: 100%;
-  max-height: 104px;
-  border-radius: 7px;
-  object-fit: cover;
-}
-
-.purchase-preview-cover[hidden] {
-  display: none;
+.purchase-preview-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--preview-ink);
+  color: #fff;
+  font-weight: 700;
 }
 
 .purchase-preview-product,
@@ -72,21 +71,6 @@
 
 .purchase-preview button:hover {
   background: #ffffff40;
-}
-
-.purchase-preview-cta {
-  display: block;
-  padding: 9px 12px;
-  border-radius: 7px;
-  background: #fff;
-  color: var(--preview-ink);
-  font-weight: 700;
-  text-align: center;
-  text-decoration: none;
-}
-
-.purchase-preview-cta[hidden] {
-  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {

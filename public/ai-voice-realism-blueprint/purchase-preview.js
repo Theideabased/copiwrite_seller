@@ -19,45 +19,70 @@
 
   const buyer = document.getElementById("purchase-preview-buyer");
   const label = document.getElementById("purchase-preview-label");
-  const cover = document.getElementById("purchase-preview-cover");
-  const cta = document.getElementById("purchase-preview-cta");
+  const initial = document.getElementById("purchase-preview-initial");
   const time = document.getElementById("purchase-preview-time");
   const dismiss = preview.querySelector("button");
   const sampleAges = [5, 3, 2, 4, 1];
   let index = 0;
+  let verifiedPurchases = [];
   let hideTimer;
   let initialTimer;
+  let rotation;
 
-  function showSample() {
-    if (document.hidden || preview.contains(document.activeElement)) return;
+  function closeAfterDelay() {
+    hideTimer = window.setTimeout(() => {
+      if (!preview.contains(document.activeElement)) preview.hidden = true;
+    }, 3500);
+  }
+
+  function showNext() {
+    if (document.hidden || preview.contains(document.activeElement)) {
+      rotation = window.setTimeout(showNext, 20000);
+      return;
+    }
     if (showSamples) {
       const [name, city] = sampleBuyers[index];
       const age = sampleAges[index % sampleAges.length];
       index = (index + 1) % sampleBuyers.length;
       label.textContent = "Sample Purchase";
-      cover.hidden = true;
-      cta.hidden = true;
+      initial.textContent = name[0];
       time.hidden = false;
       time.textContent = `${age} ${age === 1 ? "minute" : "minutes"} ago`;
       buyer.textContent = `${name} from ${city} just got access`;
     } else {
-      label.textContent = "The Blueprint";
-      cover.hidden = false;
-      cta.hidden = false;
+      const purchase = verifiedPurchases[index];
+      if (!purchase) return;
+      label.textContent = "Verified Purchase";
+      initial.textContent = "✓";
       time.hidden = true;
-      buyer.textContent = "Make AI voices sound more natural with 100 ready-to-use prompts and 3 bonuses.";
+      time.textContent = relativeTime(purchase.createdAt);
+      time.hidden = false;
+      buyer.textContent = "A buyer just got access";
+      index += 1;
     }
     preview.hidden = false;
-    hideTimer = window.setTimeout(() => {
-      if (!preview.contains(document.activeElement)) preview.hidden = true;
-    }, 3500);
+    closeAfterDelay();
+    if (showSamples || index < verifiedPurchases.length) {
+      rotation = window.setTimeout(showNext, 20000);
+    }
+  }
+
+  function relativeTime(value) {
+    const elapsed = Math.max(0, Date.now() - new Date(value).getTime());
+    const minutes = Math.floor(elapsed / 60000);
+    if (minutes < 1) return "Just now";
+    if (minutes < 60) return `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+    const days = Math.floor(hours / 24);
+    return `${days} ${days === 1 ? "day" : "days"} ago`;
   }
 
   function dismissPreview() {
     preview.hidden = true;
     window.clearTimeout(hideTimer);
     window.clearTimeout(initialTimer);
-    window.clearInterval(rotation);
+    window.clearTimeout(rotation);
     document.removeEventListener("keydown", dismissOnEscape);
   }
 
@@ -65,8 +90,17 @@
     if (event.key === "Escape" && !preview.hidden) dismissPreview();
   }
 
-  const rotation = window.setInterval(showSample, 20000);
-  initialTimer = window.setTimeout(showSample, 2000);
   dismiss.addEventListener("click", dismissPreview);
   document.addEventListener("keydown", dismissOnEscape);
+  if (showSamples) {
+    initialTimer = window.setTimeout(showNext, 2000);
+  } else {
+    fetch("/api/blueprint/recent-purchases", { headers: { Accept: "application/json" } })
+      .then((response) => response.ok ? response.json() : null)
+      .then((result) => {
+        verifiedPurchases = Array.isArray(result?.purchases) ? result.purchases : [];
+        if (verifiedPurchases.length) initialTimer = window.setTimeout(showNext, 2000);
+      })
+      .catch(() => {});
+  }
 })();

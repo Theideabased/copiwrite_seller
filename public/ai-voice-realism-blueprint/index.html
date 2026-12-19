@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/ai-voice-realism-blueprint/purchase-preview.css">
   <link rel="stylesheet" href="/ai-voice-realism-blueprint/offer-details.css">
   <script src="/ai-voice-realism-blueprint/interactions.js" defer></script>
-  <script src="/ai-voice-realism-blueprint/purchase-preview.js?v=6" defer></script>
+  <script src="/ai-voice-realism-blueprint/purchase-preview.js?v=7" defer></script>
   <style data-styled="" data-styled-version="6.3.11">@layer properties,theme,base,components,commonComponents,commonComponentsUtils,utilities;/*!sc*/
 html{box-sizing:border-box;scroll-behavior:smooth;overscroll-behavior-x:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;}/*!sc*/
 body{margin:0;}/*!sc*/
@@ -2534,20 +2534,19 @@ a{color:inherit;text-decoration:none;}
       </p>
     </details>
   </footer>
-  <aside class="purchase-preview" id="purchase-preview" aria-label="AI Voice Realism Blueprint offer" hidden>
+  <aside class="purchase-preview" id="purchase-preview" aria-label="Verified Blueprint purchase notification" hidden>
     <div class="purchase-preview-header">
-      <p class="purchase-preview-label" id="purchase-preview-label">The Blueprint</p>
-      <button type="button" aria-label="Dismiss Blueprint offer">×</button>
+      <p class="purchase-preview-label" id="purchase-preview-label">Verified Purchase</p>
+      <button type="button" aria-label="Dismiss purchase notification">×</button>
     </div>
     <div class="purchase-preview-content">
-      <img class="purchase-preview-cover" id="purchase-preview-cover" src="/ai-voice-realism-blueprint/blueprint-bundle.jpg" alt="The AI Voice Realism Blueprint with its bonus guides" width="900" height="900" hidden>
+      <span class="purchase-preview-icon" id="purchase-preview-initial" aria-hidden="true">✓</span>
       <div>
         <p id="purchase-preview-buyer" role="status"></p>
         <p class="purchase-preview-product">AI Voice Realism Blueprint</p>
         <p class="purchase-preview-time" id="purchase-preview-time"></p>
       </div>
     </div>
-    <a class="purchase-preview-cta" id="purchase-preview-cta" href="/ai-voice-realism-blueprint/checkout" hidden>Get the Blueprint · ₦7,000</a>
   </aside>
 </body>
 </html>
