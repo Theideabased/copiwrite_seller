@@ -78,20 +78,20 @@ test("Paystack checkout, verification, webhook, confirmation page and ZIP", asyn
     }
     assert.ok(String(url).endsWith("/verify/" + payment.reference));
     return Response.json({ status: true, data: {
-      reference: payment.reference, amount: 700000, currency: "NGN",
+      reference: payment.reference, amount: 990000, currency: "NGN",
       status: "success", customer: { email: buyer.email },
       metadata: payment.metadata, ...changes,
     } });
   });
 
   assert.equal(blueprintCheckoutReady(), true);
-  assert.equal(await start(buyer, 700000), "https://checkout.paystack.com/test");
+  assert.equal(await start(buyer, 990000), "https://checkout.paystack.com/test");
   const checkout = await POST(new Request("https://example.org/api/blueprint", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...buyer, amount: 1, currency: "ZAR" }),
   }));
   assert.equal(checkout.status, 200);
-  assert.equal(payment.amount, "700000");
+  assert.equal(payment.amount, "990000");
   assert.equal(payment.currency, "NGN");
   assert.equal(payment.callback_url, "https://example.org/api/blueprint");
   assert.equal(JSON.parse(payment.metadata).product_id, "ai-voice-realism-blueprint");
@@ -117,7 +117,7 @@ test("Paystack checkout, verification, webhook, confirmation page and ZIP", asyn
   assert.equal(receipts[0].key, receipts[1].key);
   assert.deepEqual(receipts[0].body.to, [buyer.email]);
   assert.ok(receipts[0].body.text.includes(order.guide));
-  assert.ok(receipts[0].body.text.includes("₦7,000"));
+  assert.ok(receipts[0].body.text.includes("₦9,900"));
 
   const file = downloadBlueprint(new Request(order.guide));
   assert.equal(file.headers.get("Content-Type"), "application/zip");

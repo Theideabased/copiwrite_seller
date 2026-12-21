@@ -1,6 +1,6 @@
 export const BLUEPRINT = {
   id: "ai-voice-realism-blueprint",
-  amountKobo: 700_000,
+  amountKobo: 990_000,
   currency: "NGN",
-  priceLabel: "₦7,000",
+  priceLabel: "₦9,900",
 } as const;

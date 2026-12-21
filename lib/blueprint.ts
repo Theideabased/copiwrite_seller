@@ -4,7 +4,11 @@ import { createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node
 
 import { initializePaystackCheckout, metadataRecord, verifyPaystackTransaction } from "./paystack";
 import { BLUEPRINT } from "./blueprint-product";
-import { BLUEPRINT_INTRO_PRICE_KOBO, BLUEPRINT_REGULAR_PRICE_KOBO } from "./blueprint-offer";
+import {
+  BLUEPRINT_INTRO_PRICE_KOBO,
+  BLUEPRINT_LEGACY_PRICE_KOBO,
+  BLUEPRINT_REGULAR_PRICE_KOBO,
+} from "./blueprint-offer";
 
 const title = "The AI Voice Realism Blueprint";
 const checkoutPath = "/ai-voice-realism-blueprint/checkout";
@@ -74,10 +78,11 @@ export async function verify(ref: string) {
   const { data } = await verifyPaystackTransaction(ref, key);
   const email = data?.customer?.email?.trim();
   const metadata = metadataRecord(data?.metadata);
-  const amountKobo = Number(metadata.offer_amount_kobo ?? BLUEPRINT_INTRO_PRICE_KOBO);
+  const amountKobo = metadata.offer_amount_kobo == null ? Number(data?.amount) : Number(metadata.offer_amount_kobo);
+  const allowedAmounts = [BLUEPRINT_INTRO_PRICE_KOBO, BLUEPRINT_REGULAR_PRICE_KOBO, ...BLUEPRINT_LEGACY_PRICE_KOBO];
   if (!email || data?.status !== "success" || data.reference !== ref ||
       data.currency !== BLUEPRINT.currency || data.amount !== amountKobo ||
-      ![BLUEPRINT_INTRO_PRICE_KOBO, BLUEPRINT_REGULAR_PRICE_KOBO].includes(amountKobo) ||
+      !allowedAmounts.includes(amountKobo) ||
       metadata.product_id !== BLUEPRINT.id) return;
   const guide = new URL("/api/blueprint/download", callback);
   guide.searchParams.set("ref", ref);
