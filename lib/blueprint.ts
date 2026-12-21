@@ -4,6 +4,7 @@ import { createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node
 
 import { initializePaystackCheckout, metadataRecord, verifyPaystackTransaction } from "./paystack";
 import { BLUEPRINT } from "./blueprint-product";
+import { BLUEPRINT_INTRO_PRICE_KOBO, BLUEPRINT_REGULAR_PRICE_KOBO } from "./blueprint-offer";
 
 const title = "The AI Voice Realism Blueprint";
 const checkoutPath = "/ai-voice-realism-blueprint/checkout";
@@ -42,18 +43,22 @@ export function isBlueprintReference(reference: string) {
   return referencePattern.test(reference);
 }
 
-export async function start(customer: { email: string; name: string }) {
+export async function start(customer: { email: string; name: string }, amountKobo: number) {
   const callback = callbackUrl();
   if (!callback || !blueprintCheckoutReady()) throw new Error("Blueprint checkout is unavailable.");
+  if (amountKobo !== BLUEPRINT_INTRO_PRICE_KOBO && amountKobo !== BLUEPRINT_REGULAR_PRICE_KOBO) {
+    throw new Error("Invalid blueprint offer price.");
+  }
   const reference = "avp-" + randomBytes(16).toString("hex");
   const payment = await initializePaystackCheckout(blueprintPaystackKey(), {
     email: customer.email,
-    amount: String(BLUEPRINT.amountKobo),
+    amount: String(amountKobo),
     currency: BLUEPRINT.currency,
     reference,
     callback_url: callback.href,
     metadata: JSON.stringify({
       product_id: BLUEPRINT.id,
+      offer_amount_kobo: amountKobo,
       buyer_name: customer.name,
       cancel_action: new URL(checkoutPath, callback).href,
     }),
@@ -68,13 +73,23 @@ export async function verify(ref: string) {
   if (!isBlueprintReference(ref) || !key || !callback || !process.env.DELIVERY_ACCESS_SECRET) return;
   const { data } = await verifyPaystackTransaction(ref, key);
   const email = data?.customer?.email?.trim();
+  const metadata = metadataRecord(data?.metadata);
+  const amountKobo = Number(metadata.offer_amount_kobo ?? BLUEPRINT_INTRO_PRICE_KOBO);
   if (!email || data?.status !== "success" || data.reference !== ref ||
-      data.currency !== BLUEPRINT.currency || data.amount !== BLUEPRINT.amountKobo ||
-      metadataRecord(data.metadata).product_id !== BLUEPRINT.id) return;
+      data.currency !== BLUEPRINT.currency || data.amount !== amountKobo ||
+      ![BLUEPRINT_INTRO_PRICE_KOBO, BLUEPRINT_REGULAR_PRICE_KOBO].includes(amountKobo) ||
+      metadata.product_id !== BLUEPRINT.id) return;
   const guide = new URL("/api/blueprint/download", callback);
   guide.searchParams.set("ref", ref);
   guide.searchParams.set("key", downloadKey(ref));
-  return { ref, email, guide: guide.href, paidAt: data.paid_at };
+  return {
+    ref,
+    email,
+    guide: guide.href,
+    paidAt: data.paid_at,
+    amountKobo,
+    priceLabel: `₦${(amountKobo / 100).toLocaleString("en-NG")}`,
+  };
 }
 
 export async function deliver(order: NonNullable<Awaited<ReturnType<typeof verify>>>) {
@@ -90,12 +105,12 @@ export async function deliver(order: NonNullable<Awaited<ReturnType<typeof verif
       subject: "Your copy of " + title,
       html: `<div style="font:16px/1.5 Arial,sans-serif;color:#2b0a18">
         <h2 style="color:#7a1440">Your AI Voice Realism Blueprint is ready</h2>
-        <p>Thank you for your ${BLUEPRINT.priceLabel} payment. Download the ZIP and unzip it to find your guide, prompts and three bonuses.</p>
+        <p>Thank you for your ${order.priceLabel} payment. Download the ZIP and unzip it to find your guide, prompts and three bonuses.</p>
         <a href="${order.guide.replaceAll("&", "&amp;")}" style="display:inline-block;background:#cd174b;color:white;padding:14px 24px;border-radius:32px;font-weight:bold;text-decoration:none">Download the ZIP</a>
         <p>Keep this email so you can download your files again.</p>
         <p>Need help? <a href="mailto:copiwriteteam@gmail.com">copiwriteteam@gmail.com</a></p>
       </div>`,
-      text: `Thank you for your ${BLUEPRINT.priceLabel} payment. Download and unzip your guide, prompts and three bonuses here:\n\n` + order.guide +
+      text: `Thank you for your ${order.priceLabel} payment. Download and unzip your guide, prompts and three bonuses here:\n\n` + order.guide +
         "\n\nNeed help? Email copiwriteteam@gmail.com.\n\nCopiwrite",
     }),
   });

@@ -1,5 +1,11 @@
 import { blueprintCheckoutReady, deliver, start, verify } from "@/lib/blueprint";
 import { BLUEPRINT } from "@/lib/blueprint-product";
+import {
+  blueprintOfferPrice,
+  createBlueprintOfferSession,
+  readBlueprintOfferSession,
+  setBlueprintOfferCookie,
+} from "@/lib/blueprint-offer";
 import { sendMetaPurchaseEvent } from "@/lib/meta-capi";
 
 function requestCookie(request: Request, name: string) {
@@ -23,7 +29,16 @@ export async function POST(request: Request) {
     return error("Check your name and email.");
   if (!blueprintCheckoutReady()) return error("Checkout is temporarily unavailable.", 503);
   try {
-    return Response.json({ url: await start({ name, email }) });
+    const session = readBlueprintOfferSession(request.headers.get("cookie")) || createBlueprintOfferSession();
+    const amountKobo = blueprintOfferPrice(session);
+    const response = Response.json({
+      url: await start({ name, email }, amountKobo),
+      priceKobo: amountKobo,
+    });
+    if (!readBlueprintOfferSession(request.headers.get("cookie"))) {
+      setBlueprintOfferCookie(response.headers, session, request.url);
+    }
+    return response;
   } catch {
     console.error("Blueprint Paystack checkout failed");
     return error("We couldn't open payment. Please try again.", 502);
@@ -56,7 +71,7 @@ export async function GET(request: Request) {
           orderId: order.ref,
           clientUserAgent: request.headers.get("user-agent") || "",
           email: order.email,
-          value: BLUEPRINT.amountKobo / 100,
+          value: order.amountKobo / 100,
           currency: BLUEPRINT.currency,
           contentName: "The AI Voice Realism Blueprint",
           contentIds: [BLUEPRINT.id],
@@ -101,7 +116,7 @@ export async function GET(request: Request) {
         <script>
           !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
           fbq("init","5017256391853401");
-          fbq("track","Purchase",{value:7000,currency:"NGN",content_name:"The AI Voice Realism Blueprint",content_ids:["ai-voice-realism-blueprint"],content_type:"product"},{eventID:${JSON.stringify(eventId)}});
+          fbq("track","Purchase",{value:${order.amountKobo / 100},currency:"NGN",content_name:"The AI Voice Realism Blueprint",content_ids:["ai-voice-realism-blueprint"],content_type:"product"},{eventID:${JSON.stringify(eventId)}});
         </script>
         </body></html>`, { headers });
     }

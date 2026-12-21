@@ -441,7 +441,7 @@ a{color:inherit;text-decoration:none;}
         Get The Blueprint Now
         <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
 </a>
-<span class="cta-note">₦7,000</span>
+<span class="cta-note" data-blueprint-price>₦7,000</span>
 <p class="blueprint-buy-details"><strong>Pay and receive your guide instantly.</strong></p>
 </div>
 </div>
@@ -488,7 +488,7 @@ a{color:inherit;text-decoration:none;}
     <p class="bonus-tag">Your free voice sample is used</p>
     <h3 id="tts-modal-title">Want more natural AI voices?</h3>
     <p>Get 100 copy-and-paste voice prompts and 3 bonuses in the Blueprint.</p>
-    <a class="btn-primary" href="/ai-voice-realism-blueprint/checkout">Get the Blueprint · ₦7,000</a>
+    <a class="btn-primary" href="/ai-voice-realism-blueprint/checkout">Get the Blueprint · <span data-blueprint-price>₦7,000</span></a>
   </dialog>
 </section></div></div></div></div></div><div class="sc-fhzFiN phlUM"><div class="sc-krNlrx dRQUFA" id="row-aa1ebc48"><div class="sc-iMTnTM wEbjo" size="12"><div class="sc-fhzFiN phlUM"><div class="sc-cEEJxT fWqgai" id="rawhtml-73b811f9"><style>
   :root{
@@ -1154,7 +1154,7 @@ a{color:inherit;text-decoration:none;}
 <p class="reveal">You need the <mark>100 prompts</mark> that make the ones you already have finally sound real.</p>
 <div class="hero-cta">
 <a class="btn-primary" href="/ai-voice-realism-blueprint/checkout">
-        Get The Blueprint Now - ₦7,000
+        Get The Blueprint Now - <span data-blueprint-price>₦7,000</span>
         <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
 </a>
 <span class="microcopy">Instant download. Use it on your very next video.</span>
@@ -1384,6 +1384,11 @@ a{color:inherit;text-decoration:none;}
     min-height:72px;
   }
 
+  .sf2-offer-info{ text-align:right; color:var(--sf2-cold-white); }
+  .sf2-offer-info p{ margin:0; font-size:.9rem; line-height:1.35; }
+  .sf2-offer-info #sf2OfferStatus{ display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+  .sf2-offer-info s{ color:rgba(255,255,255,.68); }
+
   /* ---- CTA ---- */
   .sf2-cta{
     flex-shrink:0;
@@ -1408,8 +1413,10 @@ a{color:inherit;text-decoration:none;}
   }
 
   @media (max-width:420px){
-    .sf2-shell{ padding:8px 12px; min-height:66px; }
-    .sf2-cta{ font-size:0.82rem; padding:11px 14px; }
+    .sf2-shell{ padding:8px 10px; min-height:66px; gap:8px; }
+    .sf2-cta{ font-size:0.76rem; padding:10px 11px; }
+    .sf2-offer-info p{ font-size:.78rem; }
+    .sf2-offer-info #sf2OfferStatus{ gap:5px; }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -1418,8 +1425,10 @@ a{color:inherit;text-decoration:none;}
 </style>
 <div class="sticky-footer-v2" id="stickyFooterV2">
 <div class="sf2-shell">
-<a class="sf2-cta" href="/ai-voice-realism-blueprint/checkout" id="sf2Cta">Get Access - ₦7,000</a>
-<p class="blueprint-buy-details"><strong>Pay and receive your guide instantly.</strong></p>
+<a class="sf2-cta" href="/ai-voice-realism-blueprint/checkout" id="sf2Cta">Get Access · <span data-blueprint-price id="sf2CurrentPrice">₦7,000</span></a>
+<div class="sf2-offer-info" aria-live="polite">
+  <p id="sf2OfferStatus">Checking your offer… <strong id="sf2Countdown">--:--:--</strong> <s id="sf2OriginalPrice">₦15,000</s></p>
+</div>
 </div>
 </div>
 </div></div></div></div></div><div class="sc-fhzFiN phlUM"><div class="sc-krNlrx dRQUFA" id="row-ef7db6c9"><div class="sc-iMTnTM wEbjo" size="12"><div class="sc-fhzFiN phlUM"><div class="sc-cEEJxT fWqgai" id="rawhtml-7f5c1637"><style>
@@ -1892,7 +1901,7 @@ a{color:inherit;text-decoration:none;}
 <div class="cmp-vs">VS</div>
 <div class="cmp-col right">
 <div class="cmp-name">Voice Realism Blueprint</div>
-<div class="cmp-price">₦7,000</div>
+<div class="cmp-price" data-blueprint-price>₦7,000</div>
 </div>
 </div>
 <div class="cmp-row">
@@ -1932,7 +1941,7 @@ a{color:inherit;text-decoration:none;}
 <div class="cmp-total">
 <div class="cmp-total-row today">
 <span>Your price today:</span>
-<span class="amt">₦7,000</span>
+<span class="amt" data-blueprint-price>₦7,000</span>
 </div>
 </div>
 </div>
@@ -2525,7 +2534,7 @@ a{color:inherit;text-decoration:none;}
     <h2 id="purchase-information">Purchase information</h2>
     <details>
       <summary>Refund policy</summary>
-      <p>If you use the Blueprint for one month and see no improvement in how your AI dialogue sounds, email Seyi at <a href="mailto:copiwriteteam@gmail.com">copiwriteteam@gmail.com</a> to request a refund.</p>
+      <p>If you use the Blueprint for five years and see no improvement in how your AI dialogue sounds, email Seyi at <a href="mailto:copiwriteteam@gmail.com">copiwriteteam@gmail.com</a> to request a refund.</p>
     </details>
     <details>
       <summary>Seller contact</summary>

@@ -153,3 +153,57 @@
     });
   })();
 
+  (function(){
+    var status = document.getElementById('sf2OfferStatus');
+    var countdown = document.getElementById('sf2Countdown');
+    var oldPrice = document.getElementById('sf2OriginalPrice');
+    var prices = document.querySelectorAll('[data-blueprint-price]');
+    if (!status || !countdown || !prices.length) return;
+
+    var expiresAt = 0;
+    var timer;
+    function setPrice(amount) {
+      var label = amount === 700000 ? '₦7,000' : '₦15,000';
+      prices.forEach(function(node){ node.textContent = label; });
+      if (amount === 1500000) {
+        status.firstChild.textContent = 'Current price';
+        countdown.hidden = true;
+        oldPrice.hidden = true;
+      }
+    }
+    function tick() {
+      var remaining = Math.max(0, expiresAt - Date.now());
+      if (!remaining) {
+        setPrice(1500000);
+        if (timer) clearInterval(timer);
+        return;
+      }
+      var totalSeconds = Math.ceil(remaining / 1000);
+      var hours = Math.floor(totalSeconds / 3600);
+      var minutes = Math.floor((totalSeconds % 3600) / 60);
+      var seconds = totalSeconds % 60;
+      countdown.textContent = [hours, minutes, seconds].map(function(part){
+        return String(part).padStart(2, '0');
+      }).join(':');
+      status.firstChild.textContent = 'Offer ends in ';
+      setPrice(700000);
+    }
+
+    fetch('/api/blueprint/offer-session', { method:'GET', credentials:'same-origin', cache:'no-store' })
+      .then(function(response){
+        if (!response.ok) throw new Error('Offer timer unavailable');
+        return response.json();
+      })
+      .then(function(offer){
+        expiresAt = offer.expiresAt;
+        setPrice(offer.priceKobo);
+        tick();
+        if (offer.remainingMs > 0) timer = setInterval(tick, 1000);
+      })
+      .catch(function(){
+        status.textContent = 'Current price at checkout';
+        countdown.hidden = true;
+        oldPrice.hidden = true;
+      });
+  })();
+

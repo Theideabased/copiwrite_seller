@@ -85,7 +85,7 @@ test("Paystack checkout, verification, webhook, confirmation page and ZIP", asyn
   });
 
   assert.equal(blueprintCheckoutReady(), true);
-  assert.equal(await start(buyer), "https://checkout.paystack.com/test");
+  assert.equal(await start(buyer, 700000), "https://checkout.paystack.com/test");
   const checkout = await POST(new Request("https://example.org/api/blueprint", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...buyer, amount: 1, currency: "ZAR" }),

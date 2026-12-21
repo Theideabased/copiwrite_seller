@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 import Image from "next/image";
 import { BLUEPRINT } from "@/lib/blueprint-product";
@@ -10,6 +10,36 @@ import styles from "./checkout.module.css";
 export default function Checkout({ ready, children }: { ready: boolean; children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [priceKobo, setPriceKobo] = useState<number>(BLUEPRINT.amountKobo);
+
+  useEffect(() => {
+    let active = true;
+    let expiresAt = 0;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const refreshOffer = async () => {
+      try {
+        const response = await fetch("/api/blueprint/offer-session", { cache: "no-store" });
+        if (!response.ok) return;
+        const offer = await response.json();
+        if (!active) return;
+        expiresAt = offer.expiresAt;
+        setPriceKobo(offer.priceKobo);
+      } catch {
+        // The server still validates the signed offer session at payment start.
+      }
+    };
+    void refreshOffer();
+    timer = setInterval(() => {
+      if (expiresAt && Date.now() >= expiresAt) setPriceKobo(1_500_000);
+    }, 1000);
+    return () => {
+      active = false;
+      if (timer) clearInterval(timer);
+    };
+  }, []);
+
+  const priceLabel = `₦${(priceKobo / 100).toLocaleString("en-NG")}`;
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !ready) return;
@@ -22,11 +52,19 @@ export default function Checkout({ ready, children }: { ready: boolean; children
       });
       const data = await response.json();
       if (response.ok && data.url) {
+        const actualPriceKobo = Number(data.priceKobo) || priceKobo;
+        if (actualPriceKobo !== priceKobo) {
+          setPriceKobo(actualPriceKobo);
+          setError(`The two-hour offer has ended. The price is now ₦${(actualPriceKobo / 100).toLocaleString("en-NG")}. Review the new price and click Pay again.`);
+          setBusy(false);
+          return;
+        }
+        setPriceKobo(actualPriceKobo);
         trackBlueprintMetaPixelEvent("InitiateCheckout", {
           content_name: "The AI Voice Realism Blueprint",
           content_ids: [BLUEPRINT.id],
           content_type: "product",
-          value: BLUEPRINT.amountKobo / 100,
+          value: actualPriceKobo / 100,
           currency: BLUEPRINT.currency,
           num_items: 1,
         });
@@ -46,12 +84,12 @@ export default function Checkout({ ready, children }: { ready: boolean; children
       <div className={styles.summary}>
         <Image src="/ai-voice-realism-blueprint/blueprint-bundle.jpg" alt="" width={76} height={76} unoptimized />
         <strong>The AI Voice Realism Blueprint<small>Guide + 3 bonuses</small></strong>
-        <b>{BLUEPRINT.priceLabel}</b>
+        <b>{priceLabel}</b>
       </div>
       <label>Full name<input name="name" autoComplete="name" maxLength={100} required /></label>
       <label>Email for your guide<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
       {error && <p role="alert">{error}</p>}
-      <button disabled={!ready || busy}><LockKeyhole size={17}/>{busy ? "Opening payment…" : `Pay ${BLUEPRINT.priceLabel}`}</button>
+      <button disabled={!ready || busy}><LockKeyhole size={17}/>{busy ? "Opening payment…" : `Pay ${priceLabel}`}</button>
       <p>{ready ? "Secure payment through Paystack." :
         <>Checkout is currently unavailable. <a href="mailto:info@copiwrite.com">Contact us</a></>}</p>
     </form>
