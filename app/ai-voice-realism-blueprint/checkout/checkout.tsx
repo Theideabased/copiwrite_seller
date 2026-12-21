@@ -4,6 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 import Image from "next/image";
 import { BLUEPRINT } from "@/lib/blueprint-product";
+import { trackBlueprintMetaPixelEvent } from "@/lib/meta-pixel";
 import styles from "./checkout.module.css";
 
 export default function Checkout({ ready, children }: { ready: boolean; children: ReactNode }) {
@@ -21,7 +22,7 @@ export default function Checkout({ ready, children }: { ready: boolean; children
       });
       const data = await response.json();
       if (response.ok && data.url) {
-        window.fbq?.("track", "InitiateCheckout", {
+        trackBlueprintMetaPixelEvent("InitiateCheckout", {
           content_name: "The AI Voice Realism Blueprint",
           content_ids: [BLUEPRINT.id],
           content_type: "product",

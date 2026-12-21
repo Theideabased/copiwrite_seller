@@ -11,12 +11,21 @@ type MetaPixelEventData = {
   num_items: number;
 };
 
-type MetaPixel = (
-  command: "track",
-  eventName: MetaPixelEventName,
-  data: MetaPixelEventData,
-  options?: { eventID: string },
-) => void;
+type MetaPixel = {
+  (
+    command: "track",
+    eventName: MetaPixelEventName,
+    data: MetaPixelEventData,
+    options?: { eventID: string },
+  ): void;
+  (
+    command: "trackSingle",
+    pixelId: string,
+    eventName: MetaPixelEventName,
+    data: MetaPixelEventData,
+    options?: { eventID: string },
+  ): void;
+};
 
 declare global {
   interface Window {
@@ -39,5 +48,11 @@ export function trackMetaPixelEvent(
 ) {
   if (typeof window === "undefined" || typeof window.fbq !== "function") return false;
   window.fbq("track", eventName, whatsappPixelEventData, { eventID: eventId });
+  return true;
+}
+
+export function trackBlueprintMetaPixelEvent(eventName: MetaPixelEventName, data: MetaPixelEventData) {
+  if (typeof window === "undefined" || typeof window.fbq !== "function") return false;
+  window.fbq("trackSingle", "5017256391853401", eventName, data);
   return true;
 }
