@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const BLUEPRINT_OFFER_COOKIE = "blueprint_offer";
-export const BLUEPRINT_OFFER_DURATION_MS = 2 * 60 * 60 * 1000;
+export const BLUEPRINT_OFFER_DURATION_MS = 3 * 60 * 60 * 1000;
 export const BLUEPRINT_OFFER_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 export const BLUEPRINT_INTRO_PRICE_KOBO = 990_000;
 export const BLUEPRINT_REGULAR_PRICE_KOBO = 2_250_000;

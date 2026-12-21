@@ -54,7 +54,7 @@ export default function Checkout({ ready, children }: { ready: boolean; children
         const actualPriceKobo = Number(data.priceKobo) || priceKobo;
         if (actualPriceKobo !== priceKobo) {
           setPriceKobo(actualPriceKobo);
-          setError(`The two-hour offer has ended. The price is now ₦${(actualPriceKobo / 100).toLocaleString("en-NG")}. Review the new price and click Pay again.`);
+          setError(`The three-hour offer has ended. The price is now ₦${(actualPriceKobo / 100).toLocaleString("en-NG")}. Review the new price and click Pay again.`);
           setBusy(false);
           return;
         }
