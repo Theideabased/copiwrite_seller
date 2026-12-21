@@ -20,7 +20,17 @@ export default function Checkout({ ready, children }: { ready: boolean; children
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
       });
       const data = await response.json();
-      if (response.ok && data.url) return window.location.assign(data.url);
+      if (response.ok && data.url) {
+        window.fbq?.("track", "InitiateCheckout", {
+          content_name: "The AI Voice Realism Blueprint",
+          content_ids: [BLUEPRINT.id],
+          content_type: "product",
+          value: BLUEPRINT.amountKobo / 100,
+          currency: BLUEPRINT.currency,
+          num_items: 1,
+        });
+        return window.location.assign(data.url);
+      }
       setError(data.message || "Please try again.");
     } catch {
       setError("Check your connection and try again.");

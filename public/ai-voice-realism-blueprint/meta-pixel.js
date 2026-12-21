@@ -8,3 +8,10 @@
 }(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
 fbq("init","5017256391853401");
 fbq("track","PageView");
+fbq("track","ViewContent",{
+  content_name:"The AI Voice Realism Blueprint",
+  content_ids:["ai-voice-realism-blueprint"],
+  content_type:"product",
+  value:7000,
+  currency:"NGN"
+});

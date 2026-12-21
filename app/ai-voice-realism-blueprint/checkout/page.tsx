@@ -9,6 +9,7 @@ export const metadata = { title: "Blueprint checkout", robots: { index: false } 
 export default function Page() {
   return <>
     <Checkout ready={blueprintCheckoutReady()}>{null}</Checkout>
+    <Script src="/ai-voice-realism-blueprint/meta-pixel.js" strategy="afterInteractive" />
     <aside className="purchase-preview" id="purchase-preview" aria-label="Sample purchase notification" hidden>
       <div className="purchase-preview-header">
         <p className="purchase-preview-label">Sample Purchase</p>
