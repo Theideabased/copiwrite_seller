@@ -15,7 +15,9 @@ export default function Checkout({ ready, children }: { ready: boolean; children
   useEffect(() => {
     let active = true;
     let expiresAt = 0;
-    let timer: ReturnType<typeof setInterval> | undefined;
+    const timer = setInterval(() => {
+      if (expiresAt && Date.now() >= expiresAt) setPriceKobo(1_500_000);
+    }, 1000);
     const refreshOffer = async () => {
       try {
         const response = await fetch("/api/blueprint/offer-session", { cache: "no-store" });
@@ -29,9 +31,6 @@ export default function Checkout({ ready, children }: { ready: boolean; children
       }
     };
     void refreshOffer();
-    timer = setInterval(() => {
-      if (expiresAt && Date.now() >= expiresAt) setPriceKobo(1_500_000);
-    }, 1000);
     return () => {
       active = false;
       if (timer) clearInterval(timer);
