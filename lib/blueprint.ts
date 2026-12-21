@@ -74,7 +74,7 @@ export async function verify(ref: string) {
   const guide = new URL("/api/blueprint/download", callback);
   guide.searchParams.set("ref", ref);
   guide.searchParams.set("key", downloadKey(ref));
-  return { ref, email, guide: guide.href };
+  return { ref, email, guide: guide.href, paidAt: data.paid_at };
 }
 
 export async function deliver(order: NonNullable<Awaited<ReturnType<typeof verify>>>) {

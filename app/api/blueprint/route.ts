@@ -1,4 +1,17 @@
 import { blueprintCheckoutReady, deliver, start, verify } from "@/lib/blueprint";
+import { BLUEPRINT } from "@/lib/blueprint-product";
+import { sendMetaPurchaseEvent } from "@/lib/meta-capi";
+
+function requestCookie(request: Request, name: string) {
+  const cookie = request.headers.get("cookie") || "";
+  const entry = cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name}=`));
+  if (!entry) return;
+  try {
+    return decodeURIComponent(entry.slice(name.length + 1));
+  } catch {
+    return entry.slice(name.length + 1);
+  }
+}
 
 export async function POST(request: Request) {
   const error = (message: string, status = 400) => Response.json({ message }, { status });
@@ -29,12 +42,37 @@ export async function GET(request: Request) {
   try {
     const order = await verify(ref);
     if (order) {
-      const emailSent = await deliver(order).then(() => true).catch(() => {
-        console.error("Blueprint receipt failed", ref.slice(0, 12));
-        return false;
-      });
+      const [emailSent] = await Promise.all([
+        deliver(order).then(() => true).catch(() => {
+          console.error("Blueprint receipt failed", ref.slice(0, 12));
+          return false;
+        }),
+        sendMetaPurchaseEvent({
+          pixelId: "5017256391853401",
+          accessToken: process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN || "",
+          eventId: `purchase_${ref}`,
+          eventTime: order.paidAt ? Math.floor(Date.parse(order.paidAt) / 1000) : Math.floor(Date.now() / 1000),
+          eventSourceUrl: new URL("/ai-voice-realism-blueprint", request.url).toString(),
+          orderId: order.ref,
+          clientUserAgent: request.headers.get("user-agent") || "",
+          email: order.email,
+          value: BLUEPRINT.amountKobo / 100,
+          currency: BLUEPRINT.currency,
+          contentName: "The AI Voice Realism Blueprint",
+          contentIds: [BLUEPRINT.id],
+          fbp: requestCookie(request, "_fbp"),
+          fbc: requestCookie(request, "_fbc"),
+          testEventCode: process.env.BLUEPRINT_META_CAPI_TEST_EVENT_CODE,
+        }).then(() => true).catch(() => {
+          if (process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN?.trim()) {
+            console.error("Blueprint Meta CAPI delivery failed", ref.slice(0, 12));
+          }
+          return false;
+        }),
+      ]);
       const guide = new URL(order.guide);
       const download = guide.pathname + guide.search.replaceAll("&", "&amp;");
+      const eventId = `purchase_${ref}`;
       return new Response(`<!doctype html>
         <html lang="en-NG">
         <head>
@@ -59,7 +97,13 @@ export async function GET(request: Request) {
             ? "We’ve also sent the download link to the email address you entered at checkout. Check your spam folder if you don’t see it."
             : "We couldn’t confirm that the email was sent. You can download your files here now."}</p>
           <p class="help">Need help? <a href="mailto:copiwriteteam@gmail.com">copiwriteteam@gmail.com</a></p>
-        </main></body></html>`, { headers });
+        </main>
+        <script>
+          !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+          fbq("init","5017256391853401");
+          fbq("track","Purchase",{value:7000,currency:"NGN",content_name:"The AI Voice Realism Blueprint",content_ids:["ai-voice-realism-blueprint"],content_type:"product"},{eventID:${JSON.stringify(eventId)}});
+        </script>
+        </body></html>`, { headers });
     }
   } catch {
     console.error("Blueprint verification unavailable");
