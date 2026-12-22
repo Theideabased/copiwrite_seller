@@ -15,6 +15,14 @@ const nextConfig = (phase: string): NextConfig => ({
       source: "/ai-voice-realism-blueprint/preview",
       destination: "/ai-voice-realism-blueprint/index.html",
     },
+    {
+      source: "/ai-voice-realism-blueprint-south-africa",
+      destination: "/ai-voice-realism-blueprint-south-africa/index.html",
+    },
+    {
+      source: "/ai-voice-realism-blueprint-south-africa/preview",
+      destination: "/ai-voice-realism-blueprint-south-africa/index.html",
+    },
   ],
   outputFileTracingIncludes: {
     "/ai-voice-realism-blueprint/checkout": ["./products/blueprint/blueprint.zip.enc"],

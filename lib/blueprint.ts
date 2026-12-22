@@ -15,6 +15,7 @@ const checkoutPath = "/ai-voice-realism-blueprint/checkout";
 const referencePattern = /^avp-[a-f0-9]{32}$/;
 // Buyers can still use previously issued download links.
 const legacyDownloadReference = /^av[kf](?:[a-f0-9]{46}|[a-f0-9]{56})$/;
+const southAfricaDownloadReference = /^bza-(?:flw|kora)-(?:185|295)-[a-f0-9]{24}$/;
 
 export function blueprintPaystackKey() {
   const key = (process.env.BLUEPRINT_PAYSTACK_SECRET_KEY || process.env.PAYSTACK_SECRET_KEY)?.trim() || "";
@@ -136,9 +137,23 @@ function blueprintZip() {
   }
 }
 
+export function blueprintBundleReady() {
+  return Boolean(blueprintZip());
+}
+
 function downloadKey(ref: string) {
   return createHmac("sha256", process.env.DELIVERY_ACCESS_SECRET!)
     .update("blueprint-download:" + ref).digest("hex");
+}
+
+export function blueprintDownloadUrl(reference: string, baseUrl: string) {
+  if (!isBlueprintReference(reference) && !legacyDownloadReference.test(reference) && !southAfricaDownloadReference.test(reference)) {
+    throw new Error("Invalid blueprint download reference.");
+  }
+  const url = new URL("/api/blueprint/download", baseUrl);
+  url.searchParams.set("ref", reference);
+  url.searchParams.set("key", downloadKey(reference));
+  return url.href;
 }
 
 export function downloadBlueprint(request: Request) {
@@ -150,7 +165,7 @@ export function downloadBlueprint(request: Request) {
     "X-Robots-Tag": "noindex, nofollow",
     "Referrer-Policy": "no-referrer",
   };
-  if (!process.env.DELIVERY_ACCESS_SECRET || (!isBlueprintReference(ref) && !legacyDownloadReference.test(ref)) ||
+  if (!process.env.DELIVERY_ACCESS_SECRET || (!isBlueprintReference(ref) && !legacyDownloadReference.test(ref) && !southAfricaDownloadReference.test(ref)) ||
       !matches(downloadKey(ref), key)) {
     return new Response("Please use the download link in your purchase email.", { status: 403, headers });
   }

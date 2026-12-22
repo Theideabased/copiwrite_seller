@@ -1,0 +1,215 @@
+.blueprint-details {
+  width: min(calc(100% - 32px), 680px);
+  margin-inline: auto;
+  padding-block: 32px;
+  color: var(--ink);
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+.blueprint-details h2 {
+  margin-bottom: 16px;
+  color: var(--wine);
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.65rem, 5vw, 2.25rem);
+  font-weight: 700;
+}
+
+.blueprint-audio-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.blueprint-audio-grid figure,
+.blueprint-sample {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--sf2-wine);
+  border-radius: 12px;
+  background: var(--sf2-cold-white);
+}
+
+.blueprint-audio-grid figcaption {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.blueprint-audio-grid audio {
+  display: block;
+  width: 100%;
+}
+
+.tts-demo {
+  display: grid;
+  gap: 10px;
+}
+
+.tts-demo > label,
+.tts-demo-controls label {
+  font-weight: 700;
+}
+
+.tts-demo textarea,
+.tts-demo select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--sf2-wine);
+  border-radius: 10px;
+  background: var(--sf2-cold-white);
+  color: var(--ink);
+  font: inherit;
+}
+
+.tts-demo textarea {
+  resize: vertical;
+}
+
+.tts-demo-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.tts-demo-controls button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pink-red);
+  color: white;
+  font: 700 14px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.tts-demo-controls button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+#tts-status {
+  min-height: 1.5em;
+}
+
+#tts-audio {
+  width: 100%;
+}
+
+.tts-download {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.tts-purchase-modal {
+  position: fixed;
+  inset: 0;
+  width: min(440px, calc(100% - 32px));
+  margin: auto;
+  padding: 28px;
+  border: 1px solid #efdbe3;
+  border-radius: 18px;
+  color: var(--ink);
+  box-shadow: 0 18px 60px #150a1040;
+}
+
+.tts-purchase-modal::backdrop {
+  background: #150a1070;
+}
+
+.tts-modal-cover {
+  display: block;
+  width: min(100%, 260px);
+  max-height: 240px;
+  margin: 0 auto 16px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.tts-purchase-modal h3 {
+  margin: 12px 0;
+  color: var(--wine);
+  font: 700 1.7rem/1.15 Georgia, serif;
+}
+
+.tts-purchase-modal .btn-primary {
+  margin-top: 18px;
+  justify-content: center;
+  text-align: center;
+}
+
+.tts-modal-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 28px;
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .tts-demo-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero .blueprint-bonus-line {
+  margin-top: 12px;
+  color: var(--pink-dark);
+  font-weight: 700;
+}
+
+.hero .hero-cta .sales-proof {
+  margin: 0;
+}
+
+.blueprint-buy-details {
+  text-align: center;
+  font: 0.875rem/1.45 system-ui, sans-serif;
+}
+
+.blueprint-buy-details span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+}
+
+.sf2-shell .blueprint-buy-details {
+  color: var(--sf2-panel-white);
+}
+
+.blueprint-policies {
+  padding-bottom: 144px;
+}
+
+.blueprint-policies details {
+  border-top: 1px solid var(--sf2-wine);
+}
+
+.blueprint-policies summary {
+  padding-block: 12px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.blueprint-policies details p {
+  padding-bottom: 16px;
+}
+
+@media (min-width: 600px) {
+  .blueprint-audio-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .sf2-shell {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

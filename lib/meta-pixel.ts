@@ -4,7 +4,7 @@ type MetaPixelEventName = "InitiateCheckout" | "Purchase";
 
 type MetaPixelEventData = {
   value: number;
-  currency: "NGN";
+  currency: "NGN" | "ZAR";
   content_name: string;
   content_ids: string[];
   content_type: "product";
