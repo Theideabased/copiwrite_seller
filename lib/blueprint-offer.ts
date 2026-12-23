@@ -3,10 +3,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 export const BLUEPRINT_OFFER_COOKIE = "blueprint_offer";
 export const BLUEPRINT_OFFER_DURATION_MS = 3 * 60 * 60 * 1000;
 export const BLUEPRINT_OFFER_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
-export const BLUEPRINT_INTRO_PRICE_KOBO = 590_000;
-export const BLUEPRINT_REGULAR_PRICE_KOBO = 1_650_000;
+export const BLUEPRINT_INTRO_PRICE_KOBO = 790_000;
+export const BLUEPRINT_REGULAR_PRICE_KOBO = 1_850_000;
 // Keep old amounts valid when a buyer returns to complete an already-started checkout.
-export const BLUEPRINT_LEGACY_PRICE_KOBO = [700_000, 1_500_000, 990_000, 2_250_000] as const;
+export const BLUEPRINT_LEGACY_PRICE_KOBO = [700_000, 1_500_000, 590_000, 1_650_000, 990_000, 2_250_000] as const;
 
 export type BlueprintOfferSession = {
   startedAt: number;

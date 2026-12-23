@@ -16,7 +16,7 @@ export default function Checkout({ ready, children }: { ready: boolean; children
     let active = true;
     let expiresAt = 0;
     const timer = setInterval(() => {
-      if (expiresAt && Date.now() >= expiresAt) setPriceKobo(1_650_000);
+      if (expiresAt && Date.now() >= expiresAt) setPriceKobo(1_850_000);
     }, 1000);
     const refreshOffer = async () => {
       try {
