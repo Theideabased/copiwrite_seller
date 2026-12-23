@@ -1,5 +1,7 @@
 import { createHmac } from "node:crypto";
 import { blueprintPaystackKey, deliver, isBlueprintReference, matches, verify } from "@/lib/blueprint";
+import { sendMetaPurchaseEvent } from "@/lib/meta-capi";
+import { BLUEPRINT } from "@/lib/blueprint-product";
 
 export async function POST(request: Request) {
   const secret = blueprintPaystackKey();
@@ -25,7 +27,32 @@ export async function POST(request: Request) {
   try {
     const order = await verify(ref);
     if (order) {
-      await deliver(order);
+      await Promise.all([
+        deliver(order),
+        process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN?.trim() && order.clientUserAgent
+          ? sendMetaPurchaseEvent({
+            pixelId: "5017256391853401",
+            accessToken: process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN,
+            eventId: `purchase_${ref}`,
+            eventTime: order.paidAt ? Math.floor(Date.parse(order.paidAt) / 1000) : Math.floor(Date.now() / 1000),
+            eventSourceUrl: order.eventSourceUrl,
+            orderId: order.ref,
+            clientUserAgent: order.clientUserAgent || "",
+            clientIpAddress: order.clientIpAddress,
+            email: order.email,
+            phone: order.phone,
+            value: order.amountKobo / 100,
+            currency: BLUEPRINT.currency,
+            contentName: "The AI Voice Realism Blueprint",
+            contentIds: [BLUEPRINT.id],
+            fbp: order.fbp,
+            fbc: order.fbc,
+            testEventCode: process.env.BLUEPRINT_META_CAPI_TEST_EVENT_CODE,
+          }).then((sent) => {
+            if (!sent) throw new Error("Meta CAPI Purchase was not sent.");
+          })
+          : Promise.resolve(),
+      ]);
       return new Response("OK");
     }
   } catch {

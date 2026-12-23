@@ -48,7 +48,17 @@ export function isBlueprintReference(reference: string) {
   return referencePattern.test(reference);
 }
 
-export async function start(customer: { email: string; name: string }, amountKobo: number) {
+export function normalizeNigerianPhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  const national = digits.startsWith("234") ? digits.slice(3) : digits.startsWith("0") ? digits.slice(1) : digits;
+  return /^\d{10}$/.test(national) ? `234${national}` : "";
+}
+
+export async function start(
+  customer: { email: string; name: string; phone: string },
+  amountKobo: number,
+  attribution: { fbp?: string; fbc?: string; clientIpAddress?: string; clientUserAgent?: string },
+) {
   const callback = callbackUrl();
   if (!callback || !blueprintCheckoutReady()) throw new Error("Blueprint checkout is unavailable.");
   if (amountKobo !== BLUEPRINT_INTRO_PRICE_KOBO && amountKobo !== BLUEPRINT_REGULAR_PRICE_KOBO) {
@@ -65,6 +75,11 @@ export async function start(customer: { email: string; name: string }, amountKob
       product_id: BLUEPRINT.id,
       offer_amount_kobo: amountKobo,
       buyer_name: customer.name,
+      buyer_phone: customer.phone,
+      fbp: attribution.fbp,
+      fbc: attribution.fbc,
+      client_ip_address: attribution.clientIpAddress,
+      client_user_agent: attribution.clientUserAgent,
       cancel_action: new URL(checkoutPath, callback).href,
     }),
   });
@@ -88,13 +103,20 @@ export async function verify(ref: string) {
   const guide = new URL("/api/blueprint/download", callback);
   guide.searchParams.set("ref", ref);
   guide.searchParams.set("key", downloadKey(ref));
+  const metadataString = (key: string) => typeof metadata[key] === "string" ? metadata[key] as string : undefined;
   return {
     ref,
     email,
+    phone: metadataString("buyer_phone"),
+    fbp: metadataString("fbp"),
+    fbc: metadataString("fbc"),
+    clientIpAddress: metadataString("client_ip_address"),
+    clientUserAgent: metadataString("client_user_agent"),
     guide: guide.href,
     paidAt: data.paid_at,
     amountKobo,
     priceLabel: `₦${(amountKobo / 100).toLocaleString("en-NG")}`,
+    eventSourceUrl: new URL("/api/blueprint", callback).toString(),
   };
 }
 

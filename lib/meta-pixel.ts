@@ -51,8 +51,32 @@ export function trackMetaPixelEvent(
   return true;
 }
 
-export function trackBlueprintMetaPixelEvent(eventName: MetaPixelEventName, data: MetaPixelEventData) {
-  if (typeof window === "undefined" || typeof window.fbq !== "function") return false;
-  window.fbq("trackSingle", "5017256391853401", eventName, data);
-  return true;
+export function trackBlueprintMetaPixelEvent(
+  eventName: MetaPixelEventName,
+  data: MetaPixelEventData,
+  eventId: string,
+  customer?: { email?: string; phone?: string },
+) {
+  if (typeof window === "undefined") return false;
+  const pixel = window.fbq;
+  const pixelReady = typeof pixel === "function";
+  if (pixelReady) pixel("trackSingle", "5017256391853401", eventName, data, { eventID: eventId });
+  if (eventName === "InitiateCheckout") {
+    void fetch("/api/meta/event", {
+      method: "POST",
+      credentials: "same-origin",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        eventName,
+        eventId,
+        eventSourceUrl: window.location.origin + window.location.pathname,
+        value: data.value,
+        currency: data.currency,
+        email: customer?.email,
+        phone: customer?.phone,
+      }),
+    }).catch(() => undefined);
+  }
+  return pixelReady;
 }

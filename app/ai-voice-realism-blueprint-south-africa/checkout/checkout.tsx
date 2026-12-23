@@ -55,6 +55,7 @@ export default function Checkout({ providers }: { providers: Record<Provider, bo
           setBusy(false);
           return;
         }
+        const initiateCheckoutId = `bpe_${crypto.randomUUID()}`;
         trackBlueprintMetaPixelEvent("InitiateCheckout", {
           value: result.amount,
           currency: "ZAR",
@@ -62,6 +63,9 @@ export default function Checkout({ providers }: { providers: Record<Provider, bo
           content_ids: ["ai-voice-realism-blueprint-za"],
           content_type: "product",
           num_items: 1,
+        }, initiateCheckoutId, {
+          email: typeof body.email === "string" ? body.email : undefined,
+          phone: typeof body.phone === "string" ? body.phone : undefined,
         });
         return window.location.assign(result.url);
       }

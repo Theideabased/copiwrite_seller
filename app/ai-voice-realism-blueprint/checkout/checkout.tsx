@@ -59,6 +59,7 @@ export default function Checkout({ ready, children }: { ready: boolean; children
           return;
         }
         setPriceKobo(actualPriceKobo);
+        const initiateCheckoutId = `bpe_${crypto.randomUUID()}`;
         trackBlueprintMetaPixelEvent("InitiateCheckout", {
           content_name: "The AI Voice Realism Blueprint",
           content_ids: [BLUEPRINT.id],
@@ -66,6 +67,9 @@ export default function Checkout({ ready, children }: { ready: boolean; children
           value: actualPriceKobo / 100,
           currency: BLUEPRINT.currency,
           num_items: 1,
+        }, initiateCheckoutId, {
+          email: typeof body.email === "string" ? body.email : undefined,
+          phone: typeof body.phone === "string" ? body.phone : undefined,
         });
         return window.location.assign(data.url);
       }
@@ -87,6 +91,7 @@ export default function Checkout({ ready, children }: { ready: boolean; children
       </div>
       <label>Full name<input name="name" autoComplete="name" maxLength={100} required /></label>
       <label>Email for your guide<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
+      <label>Phone number<input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0801 234 5678" maxLength={24} required /></label>
       {error && <p role="alert">{error}</p>}
       <button disabled={!ready || busy}><LockKeyhole size={17}/>{busy ? "Opening payment…" : `Pay ${priceLabel}`}</button>
       <p>{ready ? "Secure payment through Paystack." :

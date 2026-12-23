@@ -9,12 +9,36 @@ type MetaPurchaseInput = {
   orderId: string;
   clientUserAgent: string;
   email: string;
+  phone?: string;
+  clientIpAddress?: string;
+  externalId?: string;
   value: number;
   currency: string;
   contentName: string;
   contentIds: string[];
   fbp?: string;
   fbc?: string;
+  testEventCode?: string;
+};
+
+type MetaStandardEventName = "ViewContent" | "InitiateCheckout";
+type MetaStandardInput = {
+  pixelId: string;
+  accessToken: string;
+  eventName: MetaStandardEventName;
+  eventId: string;
+  eventTime: number;
+  eventSourceUrl: string;
+  clientUserAgent: string;
+  clientIpAddress?: string;
+  email?: string;
+  phone?: string;
+  fbp?: string;
+  fbc?: string;
+  currency?: string;
+  value?: number;
+  contentName: string;
+  contentIds: string[];
   testEventCode?: string;
 };
 
@@ -31,11 +55,14 @@ type MetaPageViewInput = {
   testEventCode?: string;
 };
 
-const API_VERSION = "v25.0";
+const API_VERSION = "v26.0";
 
 export async function sendMetaPurchaseEvent(input: MetaPurchaseInput) {
   const accessToken = input.accessToken.trim();
-  if (!accessToken) return false;
+  if (!accessToken) {
+    console.error("Meta CAPI Purchase skipped: access token is not configured");
+    return false;
+  }
   const eventTime = Number.isFinite(input.eventTime)
     ? Math.floor(input.eventTime)
     : Math.floor(Date.now() / 1000);
@@ -44,6 +71,14 @@ export async function sendMetaPurchaseEvent(input: MetaPurchaseInput) {
     em: [createHash("sha256").update(input.email.trim().toLowerCase()).digest("hex")],
     client_user_agent: input.clientUserAgent,
   };
+  if (input.phone) {
+    const normalizedPhone = input.phone.replace(/\D/g, "");
+    if (normalizedPhone) userData.ph = [createHash("sha256").update(normalizedPhone).digest("hex")];
+  }
+  if (input.externalId?.trim()) {
+    userData.external_id = [createHash("sha256").update(input.externalId.trim().toLowerCase()).digest("hex")];
+  }
+  if (input.clientIpAddress) userData.client_ip_address = input.clientIpAddress;
   if (input.fbp) userData.fbp = input.fbp;
   if (input.fbc) userData.fbc = input.fbc;
 
@@ -78,18 +113,86 @@ export async function sendMetaPurchaseEvent(input: MetaPurchaseInput) {
     },
   );
 
+  const result = await response.json().catch(() => null);
   if (!response.ok) {
-    const result = await response.json().catch(() => null);
     console.error("Meta CAPI Purchase failed", response.status, result?.error?.code || "unknown");
     throw new Error("Meta CAPI Purchase failed");
   }
+  if (result?.events_received !== 1) {
+    console.error("Meta CAPI Purchase response did not accept one event", result?.events_received ?? "missing");
+    throw new Error("Meta CAPI Purchase was not accepted.");
+  }
+  console.info("Meta CAPI Purchase accepted", input.eventId.slice(0, 48));
 
+  return true;
+}
+
+export async function sendMetaStandardEvent(input: MetaStandardInput) {
+  const accessToken = input.accessToken.trim();
+  if (!accessToken) {
+    console.error(`Meta CAPI ${input.eventName} skipped: access token is not configured`);
+    return false;
+  }
+  const userData: Record<string, unknown> = { client_user_agent: input.clientUserAgent };
+  if (input.clientIpAddress) userData.client_ip_address = input.clientIpAddress;
+  if (input.fbp) userData.fbp = input.fbp;
+  if (input.fbc) userData.fbc = input.fbc;
+  if (input.email?.trim()) {
+    userData.em = [createHash("sha256").update(input.email.trim().toLowerCase()).digest("hex")];
+  }
+  if (input.phone) {
+    const normalizedPhone = input.phone.replace(/\D/g, "");
+    if (normalizedPhone) userData.ph = [createHash("sha256").update(normalizedPhone).digest("hex")];
+  }
+
+  const customData: Record<string, unknown> = {
+    content_name: input.contentName,
+    content_ids: input.contentIds,
+    content_type: "product",
+  };
+  if (typeof input.value === "number" && Number.isFinite(input.value)) customData.value = input.value;
+  if (input.currency) customData.currency = input.currency;
+  const payload: Record<string, unknown> = {
+    data: [{
+      event_name: input.eventName,
+      event_time: Number.isFinite(input.eventTime) ? Math.floor(input.eventTime) : Math.floor(Date.now() / 1000),
+      event_id: input.eventId,
+      action_source: "website",
+      event_source_url: input.eventSourceUrl,
+      user_data: userData,
+      custom_data: customData,
+    }],
+  };
+  if (input.testEventCode?.trim()) payload.test_event_code = input.testEventCode.trim();
+  const response = await fetch(
+    `https://graph.facebook.com/${API_VERSION}/${encodeURIComponent(input.pixelId)}/events?access_token=${encodeURIComponent(accessToken)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    },
+  );
+  const result = await response.json().catch(() => null);
+  if (!response.ok) {
+    console.error(`Meta CAPI ${input.eventName} failed`, response.status, result?.error?.code || "unknown");
+    throw new Error(`Meta CAPI ${input.eventName} failed`);
+  }
+  if (result?.events_received !== 1) {
+    console.error(`Meta CAPI ${input.eventName} response did not accept one event`, result?.events_received ?? "missing");
+    throw new Error(`Meta CAPI ${input.eventName} was not accepted.`);
+  }
+  console.info(`Meta CAPI ${input.eventName} accepted`, input.eventId.slice(0, 48));
   return true;
 }
 
 export async function sendMetaPageViewEvent(input: MetaPageViewInput) {
   const accessToken = input.accessToken.trim();
-  if (!accessToken) return false;
+  if (!accessToken) {
+    console.error("Meta CAPI PageView skipped: access token is not configured");
+    return false;
+  }
   const userData: Record<string, unknown> = {
     client_user_agent: input.clientUserAgent,
   };
@@ -119,10 +222,15 @@ export async function sendMetaPageViewEvent(input: MetaPageViewInput) {
       signal: AbortSignal.timeout(8000),
     },
   );
+  const result = await response.json().catch(() => null);
   if (!response.ok) {
-    const result = await response.json().catch(() => null);
     console.error("Meta CAPI PageView failed", response.status, result?.error?.code || "unknown");
     throw new Error("Meta CAPI PageView failed");
   }
+  if (result?.events_received !== 1) {
+    console.error("Meta CAPI PageView response did not accept one event", result?.events_received ?? "missing");
+    throw new Error("Meta CAPI PageView was not accepted.");
+  }
+  console.info("Meta CAPI PageView accepted", input.eventId.slice(0, 48));
   return true;
 }

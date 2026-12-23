@@ -1,4 +1,5 @@
-import { blueprintCheckoutReady, deliver, start, verify } from "@/lib/blueprint";
+import { blueprintCheckoutReady, deliver, normalizeNigerianPhone, start, verify } from "@/lib/blueprint";
+import { randomUUID } from "node:crypto";
 import { BLUEPRINT } from "@/lib/blueprint-product";
 import {
   blueprintOfferPrice,
@@ -6,7 +7,7 @@ import {
   readBlueprintOfferSession,
   setBlueprintOfferCookie,
 } from "@/lib/blueprint-offer";
-import { sendMetaPurchaseEvent } from "@/lib/meta-capi";
+import { sendMetaPageViewEvent, sendMetaPurchaseEvent } from "@/lib/meta-capi";
 
 function requestCookie(request: Request, name: string) {
   const cookie = request.headers.get("cookie") || "";
@@ -25,14 +26,21 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const name = typeof body?.name === "string" ? body.name.trim() : "";
-  if (!name || name.length > 100 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    return error("Check your name and email.");
+  const phone = typeof body?.phone === "string" ? normalizeNigerianPhone(body.phone) : "";
+  if (!name || name.length > 100 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone)
+    return error("Check your name, email and Nigerian phone number.");
   if (!blueprintCheckoutReady()) return error("Checkout is temporarily unavailable.", 503);
   try {
     const session = readBlueprintOfferSession(request.headers.get("cookie")) || createBlueprintOfferSession();
     const amountKobo = blueprintOfferPrice(session);
+    const forwardedFor = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "";
     const response = Response.json({
-      url: await start({ name, email }, amountKobo),
+      url: await start({ name, email, phone }, amountKobo, {
+        fbp: requestCookie(request, "_fbp"),
+        fbc: requestCookie(request, "_fbc"),
+        clientIpAddress: forwardedFor.split(",")[0].trim(),
+        clientUserAgent: request.headers.get("user-agent") || "",
+      }),
       priceKobo: amountKobo,
     });
     if (!readBlueprintOfferSession(request.headers.get("cookie"))) {
@@ -57,6 +65,8 @@ export async function GET(request: Request) {
   try {
     const order = await verify(ref);
     if (order) {
+      const forwardedFor = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "";
+      const pageViewEventId = `bpv_${randomUUID()}`;
       const [emailSent] = await Promise.all([
         deliver(order).then(() => true).catch(() => {
           console.error("Blueprint receipt failed", ref.slice(0, 12));
@@ -67,16 +77,18 @@ export async function GET(request: Request) {
           accessToken: process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN || "",
           eventId: `purchase_${ref}`,
           eventTime: order.paidAt ? Math.floor(Date.parse(order.paidAt) / 1000) : Math.floor(Date.now() / 1000),
-          eventSourceUrl: new URL("/ai-voice-realism-blueprint", request.url).toString(),
+          eventSourceUrl: order.eventSourceUrl,
           orderId: order.ref,
-          clientUserAgent: request.headers.get("user-agent") || "",
+          clientUserAgent: order.clientUserAgent || request.headers.get("user-agent") || "",
           email: order.email,
+          phone: order.phone,
+          clientIpAddress: order.clientIpAddress || forwardedFor.split(",")[0].trim(),
           value: order.amountKobo / 100,
           currency: BLUEPRINT.currency,
           contentName: "The AI Voice Realism Blueprint",
           contentIds: [BLUEPRINT.id],
-          fbp: requestCookie(request, "_fbp"),
-          fbc: requestCookie(request, "_fbc"),
+          fbp: order.fbp || requestCookie(request, "_fbp"),
+          fbc: order.fbc || requestCookie(request, "_fbc"),
           testEventCode: process.env.BLUEPRINT_META_CAPI_TEST_EVENT_CODE,
         }).then(() => true).catch(() => {
           if (process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN?.trim()) {
@@ -84,6 +96,18 @@ export async function GET(request: Request) {
           }
           return false;
         }),
+        sendMetaPageViewEvent({
+          pixelId: "5017256391853401",
+          accessToken: process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN || "",
+          eventId: pageViewEventId,
+          eventTime: Math.floor(Date.now() / 1000),
+          eventSourceUrl: order.eventSourceUrl,
+          clientUserAgent: request.headers.get("user-agent") || "",
+          clientIpAddress: forwardedFor.split(",")[0].trim(),
+          fbp: requestCookie(request, "_fbp"),
+          fbc: requestCookie(request, "_fbc"),
+          testEventCode: process.env.BLUEPRINT_META_CAPI_TEST_EVENT_CODE,
+        }).catch(() => false),
       ]);
       const guide = new URL(order.guide);
       const download = guide.pathname + guide.search.replaceAll("&", "&amp;");
@@ -116,7 +140,8 @@ export async function GET(request: Request) {
         <script>
           !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
           fbq("init","5017256391853401");
-          fbq("track","Purchase",{value:${order.amountKobo / 100},currency:"NGN",content_name:"The AI Voice Realism Blueprint",content_ids:["ai-voice-realism-blueprint"],content_type:"product"},{eventID:${JSON.stringify(eventId)}});
+          fbq("trackSingle","5017256391853401","PageView",{},{eventID:${JSON.stringify(pageViewEventId)}});
+          fbq("trackSingle","5017256391853401","Purchase",{value:${order.amountKobo / 100},currency:"NGN",content_name:"The AI Voice Realism Blueprint",content_ids:["ai-voice-realism-blueprint"],content_type:"product"},{eventID:${JSON.stringify(eventId)}});
         </script>
         </body></html>`, { headers });
     }
