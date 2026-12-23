@@ -16,7 +16,15 @@
     s.parentNode.insertBefore(t, s);
   }
   w.fbq("init", "5017256391853401");
-  w.fbq("trackSingle", "5017256391853401", "PageView");
+  var pageViewId = "bpv_" + (w.crypto && w.crypto.randomUUID ? w.crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2));
+  w.fbq("trackSingle", "5017256391853401", "PageView", {}, { eventID: pageViewId });
+  fetch("/api/meta/pageview", {
+    method: "POST",
+    credentials: "same-origin",
+    keepalive: true,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ eventId: pageViewId, eventSourceUrl: w.location.origin + w.location.pathname })
+  }).catch(function () {});
   w.fbq("trackSingle", "5017256391853401", "ViewContent", {
   content_name:"The AI Voice Realism Blueprint",
   content_ids:["ai-voice-realism-blueprint"],
