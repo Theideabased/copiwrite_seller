@@ -1,5 +1,5 @@
 import { sendMetaStandardEvent, blueprintMetaAccessToken } from "@/lib/meta-capi";
-import { normalizeNigerianPhone } from "@/lib/blueprint";
+import { normalizeCheckoutPhone } from "@/lib/blueprint";
 
 type EventName = "ViewContent" | "InitiateCheckout";
 
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   }
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : undefined;
   const phone = typeof body?.phone === "string" && !isSouthAfrica
-    ? normalizeNigerianPhone(body.phone)
+    ? normalizeCheckoutPhone(body.phone)
     : undefined;
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ received: false }, { status: 400 });
   const forwardedFor = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "";

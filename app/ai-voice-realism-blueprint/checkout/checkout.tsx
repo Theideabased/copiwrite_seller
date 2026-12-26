@@ -96,7 +96,7 @@ export default function Checkout({ ready, children }: { ready: boolean; children
       </div>
       <label>Full name<input name="name" autoComplete="name" maxLength={100} required /></label>
       <label>Email for your guide<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
-      <label>Phone number<input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0801 234 5678" maxLength={24} required /></label>
+      <label>WhatsApp number (optional)<input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0801 234 5678" maxLength={24} /></label>
       {error && <p role="alert">{error}</p>}
       <button disabled={!ready || busy}><LockKeyhole size={17}/>{busy ? "Opening payment…" : `Pay ${priceLabel}`}</button>
       <p>{ready ? "Secure payment through Paystack." :

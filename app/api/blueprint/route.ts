@@ -1,4 +1,4 @@
-import { blueprintCheckoutReady, deliver, normalizeNigerianPhone, start, verify } from "@/lib/blueprint";
+import { blueprintCheckoutReady, deliver, normalizeCheckoutPhone, start, verify } from "@/lib/blueprint";
 import { randomUUID } from "node:crypto";
 import { BLUEPRINT } from "@/lib/blueprint-product";
 import {
@@ -26,9 +26,11 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const name = typeof body?.name === "string" ? body.name.trim() : "";
-  const phone = typeof body?.phone === "string" ? normalizeNigerianPhone(body.phone) : "";
-  if (!name || name.length > 100 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone)
-    return error("Check your name, email and Nigerian phone number.");
+  const rawPhone = typeof body?.phone === "string" ? body.phone.trim() : "";
+  const phone = normalizeCheckoutPhone(rawPhone);
+  if (!name || name.length > 100 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return error("Check your name and email.");
+  if (rawPhone && !phone) return error("Check your WhatsApp number, or leave it blank. Start foreign numbers with +.");
   if (!blueprintCheckoutReady()) return error("Checkout is temporarily unavailable.", 503);
   try {
     const session = readBlueprintOfferSession(request.headers.get("cookie")) || createBlueprintOfferSession();

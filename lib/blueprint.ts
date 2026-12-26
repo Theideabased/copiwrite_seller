@@ -54,6 +54,14 @@ export function normalizeNigerianPhone(value: string) {
   return /^\d{10}$/.test(national) ? `234${national}` : "";
 }
 
+/** Accepts Nigerian numbers in any common format, and foreign numbers written with a leading +. */
+export function normalizeCheckoutPhone(value: string) {
+  const trimmed = value.trim();
+  const digits = trimmed.replace(/\D/g, "");
+  if (trimmed.startsWith("+") && !digits.startsWith("234")) return /^[1-9]\d{7,14}$/.test(digits) ? digits : "";
+  return normalizeNigerianPhone(trimmed);
+}
+
 export async function start(
   customer: { email: string; name: string; phone: string },
   amountKobo: number,
