@@ -7,7 +7,7 @@ import {
   readBlueprintOfferSession,
   setBlueprintOfferCookie,
 } from "@/lib/blueprint-offer";
-import { sendMetaPageViewEvent, sendMetaPurchaseEvent } from "@/lib/meta-capi";
+import { sendMetaPageViewEvent, sendMetaPurchaseEvent, blueprintMetaAccessToken, metaCookieValue } from "@/lib/meta-capi";
 
 function requestCookie(request: Request, name: string) {
   const cookie = request.headers.get("cookie") || "";
@@ -36,8 +36,8 @@ export async function POST(request: Request) {
     const forwardedFor = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "";
     const response = Response.json({
       url: await start({ name, email, phone }, amountKobo, {
-        fbp: requestCookie(request, "_fbp"),
-        fbc: requestCookie(request, "_fbc"),
+        fbp: metaCookieValue(requestCookie(request, "_fbp")) || metaCookieValue(body?.fbp),
+        fbc: metaCookieValue(requestCookie(request, "_fbc")) || metaCookieValue(body?.fbc),
         clientIpAddress: forwardedFor.split(",")[0].trim(),
         clientUserAgent: request.headers.get("user-agent") || "",
       }),
@@ -74,7 +74,7 @@ export async function GET(request: Request) {
         }),
         sendMetaPurchaseEvent({
           pixelId: "5017256391853401",
-          accessToken: process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN || "",
+          accessToken: blueprintMetaAccessToken(),
           eventId: `purchase_${ref}`,
           eventTime: order.paidAt ? Math.floor(Date.parse(order.paidAt) / 1000) : Math.floor(Date.now() / 1000),
           eventSourceUrl: order.eventSourceUrl,
@@ -91,14 +91,14 @@ export async function GET(request: Request) {
           fbc: order.fbc || requestCookie(request, "_fbc"),
           testEventCode: process.env.BLUEPRINT_META_CAPI_TEST_EVENT_CODE,
         }).then(() => true).catch(() => {
-          if (process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN?.trim()) {
+          if (blueprintMetaAccessToken()) {
             console.error("Blueprint Meta CAPI delivery failed", ref.slice(0, 12));
           }
           return false;
         }),
         sendMetaPageViewEvent({
           pixelId: "5017256391853401",
-          accessToken: process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN || "",
+          accessToken: blueprintMetaAccessToken(),
           eventId: pageViewEventId,
           eventTime: Math.floor(Date.now() / 1000),
           eventSourceUrl: order.eventSourceUrl,

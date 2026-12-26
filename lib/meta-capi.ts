@@ -57,6 +57,18 @@ type MetaPageViewInput = {
 
 const API_VERSION = "v26.0";
 
+/** Accepts both env names used for the Blueprint pixel's Conversions API token. */
+export function blueprintMetaAccessToken() {
+  return (process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN || process.env.META_CONVERSION_API_TOKEN || "").trim();
+}
+
+/** Returns a value only if it has the shape of a Meta fbc/fbp cookie: fb.<n>.<timestamp>.<id>. */
+export function metaCookieValue(value: unknown) {
+  if (typeof value !== "string") return;
+  const trimmed = value.trim();
+  return /^fb\.\d\.\d{10,13}\.[A-Za-z0-9_.-]{4,500}$/.test(trimmed) ? trimmed : undefined;
+}
+
 export async function sendMetaPurchaseEvent(input: MetaPurchaseInput) {
   const accessToken = input.accessToken.trim();
   if (!accessToken) {

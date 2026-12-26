@@ -42,7 +42,12 @@ export default function Checkout({ ready, children }: { ready: boolean; children
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !ready) return;
-    const body = Object.fromEntries(new FormData(event.currentTarget));
+    const body: Record<string, unknown> = Object.fromEntries(new FormData(event.currentTarget));
+    const cookie = (name: string) => document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`))?.[1];
+    let savedFbc: string | undefined;
+    try { savedFbc = window.localStorage.getItem("copiwrite_fbc") || undefined; } catch { /* storage blocked */ }
+    body.fbc = cookie("_fbc") || savedFbc;
+    body.fbp = cookie("_fbp");
     setBusy(true);
     setError("");
     try {

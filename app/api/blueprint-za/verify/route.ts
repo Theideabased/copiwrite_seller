@@ -1,4 +1,4 @@
-import { sendMetaPurchaseEvent } from "@/lib/meta-capi";
+import { sendMetaPurchaseEvent, blueprintMetaAccessToken } from "@/lib/meta-capi";
 import {
   deliverBlueprintSouthAfricaOrder,
   blueprintSouthAfricaSiteUrl,
@@ -39,7 +39,7 @@ export async function GET(request: Request) {
       }),
       sendMetaPurchaseEvent({
         pixelId: "5017256391853401",
-        accessToken: process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN || "",
+        accessToken: blueprintMetaAccessToken(),
         eventId: `purchase_${reference}`,
         eventTime: order.paidAt ? Math.floor(Date.parse(order.paidAt) / 1000) : Math.floor(Date.now() / 1000),
         eventSourceUrl: new URL("/ai-voice-realism-blueprint-south-africa", request.url).toString(),
@@ -54,7 +54,7 @@ export async function GET(request: Request) {
         fbc: requestCookie(request, "_fbc"),
         testEventCode: process.env.BLUEPRINT_META_CAPI_TEST_EVENT_CODE,
       }).catch(() => {
-        if (process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN?.trim()) console.error("Blueprint South Africa Meta CAPI delivery failed", reference.slice(0, 12));
+        if (blueprintMetaAccessToken()) console.error("Blueprint South Africa Meta CAPI delivery failed", reference.slice(0, 12));
       }),
     ]);
     const safeDownload = new URL(order.downloadUrl);

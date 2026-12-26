@@ -1,4 +1,4 @@
-import { sendMetaStandardEvent } from "@/lib/meta-capi";
+import { sendMetaStandardEvent, blueprintMetaAccessToken } from "@/lib/meta-capi";
 import { normalizeNigerianPhone } from "@/lib/blueprint";
 
 type EventName = "ViewContent" | "InitiateCheckout";
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   try {
     const received = await sendMetaStandardEvent({
       pixelId: "5017256391853401",
-      accessToken: process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN || "",
+      accessToken: blueprintMetaAccessToken(),
       eventName,
       eventId,
       eventTime: Math.floor(Date.now() / 1000),

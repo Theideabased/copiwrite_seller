@@ -1,4 +1,4 @@
-import { sendMetaPageViewEvent } from "@/lib/meta-capi";
+import { sendMetaPageViewEvent, blueprintMetaAccessToken } from "@/lib/meta-capi";
 
 function requestCookie(request: Request, name: string) {
   const cookie = request.headers.get("cookie") || "";
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   try {
     const sent = await sendMetaPageViewEvent({
       pixelId: "5017256391853401",
-      accessToken: process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN || "",
+      accessToken: blueprintMetaAccessToken(),
       eventId,
       eventTime: Math.floor(Date.now() / 1000),
       eventSourceUrl: page.href,

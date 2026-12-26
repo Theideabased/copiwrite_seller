@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { blueprintPaystackKey, deliver, isBlueprintReference, matches, verify } from "@/lib/blueprint";
-import { sendMetaPurchaseEvent } from "@/lib/meta-capi";
+import { sendMetaPurchaseEvent, blueprintMetaAccessToken } from "@/lib/meta-capi";
 import { BLUEPRINT } from "@/lib/blueprint-product";
 
 export async function POST(request: Request) {
@@ -29,10 +29,10 @@ export async function POST(request: Request) {
     if (order) {
       await Promise.all([
         deliver(order),
-        process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN?.trim() && order.clientUserAgent
+        blueprintMetaAccessToken() && order.clientUserAgent
           ? sendMetaPurchaseEvent({
             pixelId: "5017256391853401",
-            accessToken: process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN,
+            accessToken: blueprintMetaAccessToken(),
             eventId: `purchase_${ref}`,
             eventTime: order.paidAt ? Math.floor(Date.parse(order.paidAt) / 1000) : Math.floor(Date.now() / 1000),
             eventSourceUrl: order.eventSourceUrl,
