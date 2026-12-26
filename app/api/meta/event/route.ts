@@ -52,7 +52,7 @@ export async function POST(request: Request) {
 
   try {
     const received = await sendMetaStandardEvent({
-      pixelId: "5017256391853401",
+      pixelId: "1186546504070945",
       accessToken: blueprintMetaAccessToken(),
       eventName,
       eventId,

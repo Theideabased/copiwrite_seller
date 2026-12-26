@@ -40,7 +40,7 @@ export async function POST(request: Request) {
 
   try {
     const sent = await sendMetaPageViewEvent({
-      pixelId: "5017256391853401",
+      pixelId: "1186546504070945",
       accessToken: blueprintMetaAccessToken(),
       eventId,
       eventTime: Math.floor(Date.now() / 1000),

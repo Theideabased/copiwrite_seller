@@ -30,9 +30,9 @@
       }
     }
   } catch (e) {}
-  w.fbq("init", "5017256391853401");
+  w.fbq("init", "1186546504070945");
   var pageViewId = "bpv_" + (w.crypto && w.crypto.randomUUID ? w.crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2));
-  w.fbq("trackSingle", "5017256391853401", "PageView", {}, { eventID: pageViewId });
+  w.fbq("trackSingle", "1186546504070945", "PageView", {}, { eventID: pageViewId });
   fetch("/api/meta/pageview", {
     method: "POST",
     credentials: "same-origin",
@@ -43,7 +43,7 @@
   if (w.location.pathname === "/ai-voice-realism-blueprint-south-africa" || w.location.pathname === "/ai-voice-realism-blueprint-south-africa/" || w.location.pathname === "/ai-voice-realism-blueprint-south-africa/preview") {
     var viewContentId = "bpe_" + (w.crypto && w.crypto.randomUUID ? w.crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2));
     var viewContentData = { content_name: "The AI Voice Realism Blueprint", content_ids: ["ai-voice-realism-blueprint-za"], content_type: "product" };
-    w.fbq("trackSingle", "5017256391853401", "ViewContent", viewContentData, { eventID: viewContentId });
+    w.fbq("trackSingle", "1186546504070945", "ViewContent", viewContentData, { eventID: viewContentId });
     fetch("/api/meta/event", {
       method: "POST", credentials: "same-origin", keepalive: true,
       headers: { "Content-Type": "application/json" },

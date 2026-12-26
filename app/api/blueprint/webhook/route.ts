@@ -31,7 +31,7 @@ export async function POST(request: Request) {
         deliver(order),
         blueprintMetaAccessToken() && order.clientUserAgent
           ? sendMetaPurchaseEvent({
-            pixelId: "5017256391853401",
+            pixelId: "1186546504070945",
             accessToken: blueprintMetaAccessToken(),
             eventId: `purchase_${ref}`,
             eventTime: order.paidAt ? Math.floor(Date.parse(order.paidAt) / 1000) : Math.floor(Date.now() / 1000),
