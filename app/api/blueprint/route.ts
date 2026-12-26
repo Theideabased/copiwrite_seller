@@ -7,7 +7,7 @@ import {
   readBlueprintOfferSession,
   setBlueprintOfferCookie,
 } from "@/lib/blueprint-offer";
-import { sendMetaPageViewEvent, sendMetaPurchaseEvent, blueprintMetaAccessToken, metaCookieValue } from "@/lib/meta-capi";
+import { sendMetaPageViewEvent, sendMetaPurchaseEvent, blueprintMetaAccessToken, isWithinMetaPurchaseWindow, metaCookieValue } from "@/lib/meta-capi";
 
 function requestCookie(request: Request, name: string) {
   const cookie = request.headers.get("cookie") || "";
@@ -68,13 +68,14 @@ export async function GET(request: Request) {
     const order = await verify(ref);
     if (order) {
       const forwardedFor = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "";
+      const trackPurchase = isWithinMetaPurchaseWindow(order.paidAt);
       const pageViewEventId = `bpv_${randomUUID()}`;
       const [emailSent] = await Promise.all([
         deliver(order).then(() => true).catch(() => {
           console.error("Blueprint receipt failed", ref.slice(0, 12));
           return false;
         }),
-        sendMetaPurchaseEvent({
+        trackPurchase && sendMetaPurchaseEvent({
           pixelId: "1186546504070945",
           accessToken: blueprintMetaAccessToken(),
           eventId: `purchase_${ref}`,
@@ -143,7 +144,7 @@ export async function GET(request: Request) {
           !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
           fbq("init","1186546504070945");
           fbq("trackSingle","1186546504070945","PageView",{},{eventID:${JSON.stringify(pageViewEventId)}});
-          fbq("trackSingle","1186546504070945","Purchase",{value:${order.amountKobo / 100},currency:"NGN",content_name:"The AI Voice Realism Blueprint",content_ids:["ai-voice-realism-blueprint"],content_type:"product"},{eventID:${JSON.stringify(eventId)}});
+          ${trackPurchase ? `fbq("trackSingle","1186546504070945","Purchase",{value:${order.amountKobo / 100},currency:"NGN",content_name:"The AI Voice Realism Blueprint",content_ids:["ai-voice-realism-blueprint"],content_type:"product"},{eventID:${JSON.stringify(eventId)}});` : ""}
         </script>
         </body></html>`, { headers });
     }

@@ -62,6 +62,15 @@ export function blueprintMetaAccessToken() {
   return (process.env.BLUEPRINT_META_CAPI_ACCESS_TOKEN || process.env.META_CONVERSION_API_TOKEN || "").trim();
 }
 
+/**
+ * Meta only deduplicates repeats of an event ID for 48 hours, so a buyer reopening the
+ * confirmation page later would count as a second sale. Stop sending shortly before that.
+ */
+export function isWithinMetaPurchaseWindow(paidAt?: string | null) {
+  const paid = paidAt ? Date.parse(paidAt) : NaN;
+  return !Number.isFinite(paid) || Date.now() - paid < 47 * 60 * 60 * 1000;
+}
+
 /** Returns a value only if it has the shape of a Meta fbc/fbp cookie: fb.<n>.<timestamp>.<id>. */
 export function metaCookieValue(value: unknown) {
   if (typeof value !== "string") return;

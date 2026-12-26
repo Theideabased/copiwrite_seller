@@ -21,7 +21,7 @@
     var fbclid = new URLSearchParams(w.location.search).get("fbclid");
     if (fbclid) {
       var current = (d.cookie.match(/(?:^|;\s*)_fbc=([^;]+)/) || [])[1];
-      if (!current || current.split(".").slice(3).join(".") !== fbclid) {
+      if (!current || current.split(".")[3] !== fbclid) {
         var fbc = "fb.1." + Date.now() + "." + fbclid;
         var host = w.location.hostname;
         var domain = /(^|\.)copiwrite\.com$/.test(host) ? "; domain=.copiwrite.com" : "";
