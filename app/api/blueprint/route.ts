@@ -7,7 +7,7 @@ import {
   readBlueprintOfferSession,
   setBlueprintOfferCookie,
 } from "@/lib/blueprint-offer";
-import { sendMetaPageViewEvent, sendMetaPurchaseEvent, blueprintMetaAccessToken, isWithinMetaPurchaseWindow, metaCookieValue } from "@/lib/meta-capi";
+import { sendMetaPageViewEvent, sendMetaPurchaseEvent, blueprintMetaAccessToken, isWithinMetaPurchaseWindow, metaClickId, metaCookieValue } from "@/lib/meta-capi";
 
 function requestCookie(request: Request, name: string) {
   const cookie = request.headers.get("cookie") || "";
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     const response = Response.json({
       url: await start({ name, email, phone }, amountKobo, {
         fbp: metaCookieValue(requestCookie(request, "_fbp")) || metaCookieValue(body?.fbp),
-        fbc: metaCookieValue(requestCookie(request, "_fbc")) || metaCookieValue(body?.fbc),
+        fbc: metaClickId(requestCookie(request, "_fbc")) || metaClickId(body?.fbc),
         clientIpAddress: forwardedFor.split(",")[0].trim(),
         clientUserAgent: request.headers.get("user-agent") || "",
       }),
@@ -91,7 +91,7 @@ export async function GET(request: Request) {
           contentName: "The AI Voice Realism Blueprint",
           contentIds: [BLUEPRINT.id],
           fbp: order.fbp || requestCookie(request, "_fbp"),
-          fbc: order.fbc || requestCookie(request, "_fbc"),
+          fbc: metaClickId(order.fbc) || requestCookie(request, "_fbc"),
           testEventCode: process.env.BLUEPRINT_META_CAPI_TEST_EVENT_CODE,
         }).then(() => true).catch(() => {
           if (blueprintMetaAccessToken()) {

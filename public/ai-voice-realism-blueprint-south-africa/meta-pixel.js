@@ -19,12 +19,18 @@
   // the server Purchase event can tie the sale back to the ad.
   try {
     var fbclid = new URLSearchParams(w.location.search).get("fbclid");
-    if (fbclid) {
-      var current = (d.cookie.match(/(?:^|;\s*)_fbc=([^;]+)/) || [])[1];
+    var host = w.location.hostname;
+    var domain = /(^|\.)copiwrite\.com$/.test(host) ? "; domain=.copiwrite.com" : "";
+    var current = (d.cookie.match(/(?:^|;\s*)_fbc=([^;]+)/) || [])[1];
+    // Real click IDs are long. Remove placeholders left over from testing.
+    if (current && (current.split(".")[3] || "").length < 20) {
+      d.cookie = "_fbc=; path=/; max-age=0" + domain;
+      try { w.localStorage.removeItem("copiwrite_fbc"); } catch (e) {}
+      current = "";
+    }
+    if (fbclid && fbclid.length >= 20) {
       if (!current || current.split(".")[3] !== fbclid) {
         var fbc = "fb.1." + Date.now() + "." + fbclid;
-        var host = w.location.hostname;
-        var domain = /(^|\.)copiwrite\.com$/.test(host) ? "; domain=.copiwrite.com" : "";
         d.cookie = "_fbc=" + fbc + "; path=/; max-age=7776000; SameSite=Lax" + domain + (w.location.protocol === "https:" ? "; Secure" : "");
         try { w.localStorage.setItem("copiwrite_fbc", fbc); } catch (e) {}
       }

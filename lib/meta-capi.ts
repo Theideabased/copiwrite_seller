@@ -78,6 +78,15 @@ export function metaCookieValue(value: unknown) {
   return /^fb\.\d\.\d{10,13}\.[A-Za-z0-9_.-]{4,500}$/.test(trimmed) ? trimmed : undefined;
 }
 
+/**
+ * Returns fbc unchanged, or nothing if its click ID is a placeholder such as "TEST123".
+ * Real fbclid values are far longer than 20 characters; Meta flags made-up ones as modified.
+ */
+export function metaClickId(value: unknown) {
+  const fbc = metaCookieValue(value);
+  return fbc && fbc.split(".")[3].length >= 20 ? fbc : undefined;
+}
+
 export async function sendMetaPurchaseEvent(input: MetaPurchaseInput) {
   const accessToken = input.accessToken.trim();
   if (!accessToken) {
@@ -101,7 +110,8 @@ export async function sendMetaPurchaseEvent(input: MetaPurchaseInput) {
   }
   if (input.clientIpAddress) userData.client_ip_address = input.clientIpAddress;
   if (input.fbp) userData.fbp = input.fbp;
-  if (input.fbc) userData.fbc = input.fbc;
+  const fbc = metaClickId(input.fbc);
+  if (fbc) userData.fbc = fbc;
 
   const payload: Record<string, unknown> = {
     data: [{
@@ -157,7 +167,8 @@ export async function sendMetaStandardEvent(input: MetaStandardInput) {
   const userData: Record<string, unknown> = { client_user_agent: input.clientUserAgent };
   if (input.clientIpAddress) userData.client_ip_address = input.clientIpAddress;
   if (input.fbp) userData.fbp = input.fbp;
-  if (input.fbc) userData.fbc = input.fbc;
+  const fbc = metaClickId(input.fbc);
+  if (fbc) userData.fbc = fbc;
   if (input.email?.trim()) {
     userData.em = [createHash("sha256").update(input.email.trim().toLowerCase()).digest("hex")];
   }
@@ -219,7 +230,8 @@ export async function sendMetaPageViewEvent(input: MetaPageViewInput) {
   };
   if (input.clientIpAddress) userData.client_ip_address = input.clientIpAddress;
   if (input.fbp) userData.fbp = input.fbp;
-  if (input.fbc) userData.fbc = input.fbc;
+  const fbc = metaClickId(input.fbc);
+  if (fbc) userData.fbc = fbc;
 
   const payload: Record<string, unknown> = {
     data: [{
