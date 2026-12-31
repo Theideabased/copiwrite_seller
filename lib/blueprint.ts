@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
+import { addBuyerToMailerLite } from "./mailerlite";
 import { initializePaystackCheckout, metadataRecord, verifyPaystackTransaction } from "./paystack";
 import { BLUEPRINT } from "./blueprint-product";
 import {
@@ -115,6 +116,7 @@ export async function verify(ref: string) {
   return {
     ref,
     email,
+    name: metadataString("buyer_name"),
     phone: metadataString("buyer_phone"),
     fbp: metadataString("fbp"),
     fbc: metadataString("fbc"),
@@ -151,6 +153,7 @@ export async function deliver(order: NonNullable<Awaited<ReturnType<typeof verif
     }),
   });
   if (!result.ok) throw new Error("Email delivery failed");
+  await addBuyerToMailerLite(order);
 }
 
 function blueprintZip() {
