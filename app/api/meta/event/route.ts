@@ -34,7 +34,7 @@ export async function POST(request: Request) {
 
   const currency = isSouthAfrica ? "ZAR" : "NGN";
   const value = Number(body?.value);
-  const allowedValues = isSouthAfrica ? [185, 295] : [7900, 18500];
+  const allowedValues = isSouthAfrica ? [185, 295] : [4900, 18500];
   if (eventName === "InitiateCheckout" && (!allowedValues.includes(value) || body?.currency !== currency)) {
     return Response.json({ received: false }, { status: 400 });
   }

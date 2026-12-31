@@ -163,7 +163,7 @@
     var expiresAt = 0;
     var timer;
     function setPrice(amount) {
-      var label = amount === 790000 ? '₦7,900' : '₦18,500';
+      var label = amount === 490000 ? '₦4,900' : '₦18,500';
       prices.forEach(function(node){ node.textContent = label; });
       if (amount === 1850000) {
         status.firstChild.textContent = 'Current price';
@@ -186,7 +186,7 @@
         return String(part).padStart(2, '0');
       }).join(':');
       status.firstChild.textContent = 'Offer ends in ';
-      setPrice(790000);
+      setPrice(490000);
     }
 
     fetch('/api/blueprint/offer-session', { method:'GET', credentials:'same-origin', cache:'no-store' })
